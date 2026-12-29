@@ -1,0 +1,3 @@
+{ "name": "Grau na Quebrada", "short_name": "Grau", "lang": "pt-BR", "start_url": "/", "display": "fullscreen", "orientation": "landscape",
+  "background_color": "#0b1220", "theme_color": "#ffd21f",
+  "icons": [ { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" } ] }
