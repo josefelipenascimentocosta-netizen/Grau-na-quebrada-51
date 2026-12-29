@@ -336,11 +336,14 @@ function ceu(){
 const cromo=new T.MeshStandardMaterial({color:'#e6ebf0',metalness:1,roughness:.12,envMapIntensity:1.6});
 /* ---------- bonecos ---------- */
 const PELES=['#8d5a3b','#b97a52','#d9a37a','#6b432c','#e8b894'];
+const troncoG=new T.LatheGeometry([[0,-1.2],[.72,-1.12],[.74,-.6],[.8,-.1],[1,.4],[1.04,.68],[.86,.9],[.4,1.08],[0,1.12]].map(p=>new T.Vector2(p[0],p[1])),24);
 function boneco({pele,camisa,calca,tenis='#e8e8e8',cabelo='#1b120c',cap=null,capacete=null,colete=null,bermuda=false,oculos=false,corrente=false,chinelo=false,aba=false,relogio=false}){
  const g=new T.Group();
- const peito=bola(g,camisa,0,0,0,.2,.2,.13),barriga=tubo(g,camisa,.135),quadril=bola(g,calca,0,0,0,.165,.12,.125),pescoco=tubo(g,pele,.055);
+ const peito=bola(g,camisa,0,0,0,.2,.2,.13);peito.geometry=troncoG;const barriga=tubo(g,camisa,.135),quadril=bola(g,calca,0,0,0,.165,.12,.125),pescoco=tubo(g,pele,.055);
  const col=colete?bola(g,colete,0,0,0,.215,.19,.145):null;
  const cab=new T.Group();g.add(cab);
+ for(const s of[-1,1]){bola(cab,pele,s*.062,-.03,.072,.04,.032,.035);bola(cab,'#1b120c',s*.043,.024,.119,.005);bx(cab,.036,.007,.008,pele,s*.043,.036,.113);bola(cab,pele,s*.012,-.027,.128,.012)}
+ bola(cab,'#8a453c',0,-.072,.104,.028,.008,.012);bx(cab,.018,.07,.024,pele,0,.012,.114,-.18);
  bola(cab,pele,0,0,0,.115,.14,.12);bola(cab,pele,0,-.06,.035,.082,.065,.08);
  for(const s of[-1,1]){bola(cab,'#f4f1ec',s*.043,.022,.103,.022,.015,.012);bola(cab,'#2a1a10',s*.043,.022,.114,.01);bx(cab,.05,.012,.012,cabelo,s*.045,.055,.11);bola(cab,pele,s*.115,0,0,.022,.035,.022)}
  bola(cab,pele,0,-.012,.12,.022,.03,.022);bx(cab,.06,.014,.012,'#7c3b35',0,-.062,.11);
@@ -350,9 +353,10 @@ function boneco({pele,camisa,calca,tenis='#e8e8e8',cabelo='#1b120c',cap=null,cap
  if(corrente){const c=mesh(new T.TorusGeometry(.085,.009,6,20),cromo,0,0,.085,peito);c.scale.set(1/.2,1/.2,1/.13);c.position.set(0,.55,.85);c.rotation.x=1.1}
  const membro=(c1,c2,r1,r2,junta)=>({a:tubo(g,c1,r1,taperG),b:tubo(g,c2,r2,taperG),j:bola(g,junta,0,0,0,r2*1.02),o:bola(g,c1,0,0,0,r1*1.05)});
  function pe(){const f=new T.Group();g.add(f);bx(f,.13,.03,.27,tenis,0,-.045,0);bola(f,pele,0,0,0,.055,.038,.11);for(const s of[-1,1])bx(f,.012,.012,.11,'#101010',s*.025,.038,.045,0).rotation.y=s*.45;return f}
- const bracos=[0,1].map(()=>({...membro(camisa,pele,.072,.052,pele),m:bola(g,pele,0,0,0,.045,.055,.045)}));
+ function mao(){const h=new T.Group();g.add(h);bola(h,pele,0,0,0,.038,.032,.05);for(let k=0;k<4;k++){const x=-.027+k*.018;liga(tubo(h,pele,.009),V(x,.006,.03),V(x,-.008,.072));liga(tubo(h,pele,.0085),V(x,-.008,.072),V(x,-.036,.08))}liga(tubo(h,pele,.011),V(-.03,-.008,-.008),V(-.05,-.028,.04));return h}
+ const bracos=[0,1].map(()=>({...membro(pele,pele,.058,.046,pele),m:mao(),manga:tubo(g,camisa,.074,taperG),omb:bola(g,camisa,0,0,0,.082,.072,.078)}));
  const pernas=[0,1].map(()=>({...membro(calca,bermuda?pele:calca,.098,bermuda?.058:.072,bermuda?pele:calca),p:chinelo?pe():bola(g,tenis,0,0,0,.07,.055,.13)}));
- if(relogio){const r=bola(bracos[0].m,'#ffd24a',0,0,0,1.15,.35,1.15);r.position.y=.55}
+ if(relogio)bola(bracos[0].m,'#ffd24a',0,0,-.046,.046,.04,.014);
  const vq=V(0,0,0),va=V(0,0,0),vb=V(0,0,0),vm=V(0,0,0);
  // j: quadril, ombros, braços [cotovelo, mão] e pernas [joelho, pé], lado -1 e +1
  function pose(q,o,br,pn){
@@ -360,7 +364,7 @@ function boneco({pele,camisa,calca,tenis='#e8e8e8',cabelo='#1b120c',cap=null,cap
   va.lerpVectors(q,o,.05);vb.lerpVectors(q,o,.72);liga(barriga,va,vb);quadril.position.copy(q);
   va.copy(o).y+=.04;vb.copy(o).y+=.17;vb.z+=.02;liga(pescoco,va,vb);cab.position.copy(o);cab.position.y+=.27;cab.position.z+=.03;
   [-1,1].forEach((s,k)=>{const A=bracos[k],om=vq.copy(o);om.x+=s*.19;om.y-=.02;
-   liga(A.a,om,br[k][0]);liga(A.b,br[k][0],br[k][1]);A.o.position.copy(om);A.j.position.copy(br[k][0]);A.m.position.copy(br[k][1]);
+   liga(A.a,om,br[k][0]);liga(A.b,br[k][0],br[k][1]);liga(A.manga,om,vm.lerpVectors(om,br[k][0],.6));A.omb.position.copy(om);A.o.position.copy(om);A.j.position.copy(br[k][0]);A.m.position.copy(br[k][1]);
    const L=pernas[k],an=vq.copy(q);an.x+=s*.1;liga(L.a,an,pn[k][0]);liga(L.b,pn[k][0],pn[k][1]);L.o.position.copy(an);L.j.position.copy(pn[k][0]);L.p.position.copy(pn[k][1]);L.p.position.z+=.05});
  }
  sombra(g);return{g,pose}}
@@ -385,6 +389,7 @@ function cachorro(){const g=new T.Group(),C='#c98a3d',E='#a96d2a';
  sombra(g);return{g,anima(t,andando){rabo.rotation.z=Math.sin(t*14)*.6;cab.rotation.z=Math.sin(t*2)*.08;lingua.position.z=.17+Math.sin(t*9)*.008;patas.forEach((p,i)=>p.rotation.x=andando?Math.sin(t*10+(i==1||i==2?3.14:0))*.6:0)}}}
 
 /* ---------- motos ---------- */
+const pneu=new T.MeshStandardMaterial({color:'#0c0c0d',roughness:.92}),liso=new T.MeshStandardMaterial({color:'#101113',roughness:.6});
 const pintura=c=>new T.MeshStandardMaterial({color:c,metalness:.55,roughness:.16,envMapIntensity:1.35});
 function criaMoto(corMat){
  const root=new T.Group(),lean=new T.Group(),tilt=new T.Group(),body=new T.Group();root.add(lean);lean.add(tilt);tilt.add(body);
@@ -414,9 +419,12 @@ function criaMoto(corMat){
   {const d=mesh(cylG,cromo,.085,.42,.78,p);d.scale.set(.17,.015,.17);d.rotation.z=Math.PI/2;bx(p,.04,.1,.07,'#d8231f',.1,.55,.72)}
   bx(p,.17,.035,.006,'#1553b8',0,.715,-1.085,-.2);bx(p,.13,.04,.006,'#222',0,.645,-1.072,-.2);
   bola(p,'#141414',0,.87+alt,-.3,.15,.075,.42);
-  if(!biz){bola(p,corMat,0,.93+alt,.2,.2,.18,.34);cil(cromo,.05,.03,0,1.1+alt,.2)}else{bola(p,corMat,0,.68,-.4,.17,.17,.38);bx(p,.46,.65,.08,corMat,0,.78,.52,-.35);bx(p,.3,.04,.4,'#222',0,.46,.28)}
+  if(!biz){perfil([[-.14,.86+alt],[.5,.9+alt],[.4,1.08+alt,.55,1.04+alt],[.1,1.1+alt,.25,1.15+alt],[-.14,.92+alt,-.08,1.0+alt]],.34,corMat,p,.11);perfil([[-.02,.72+alt],[.34,.76+alt],[.46,.95+alt],[-.06,.9+alt]],.3,liso,p,.04);
+   perfil([[-.92,.88+alt],[-.5,.78+alt],[-.2,.8+alt],[-.5,.88+alt],[-.92,.93+alt,-.75,.93+alt]],.24,corMat,p,.07);
+   for(let k=0;k<5;k++){const a=mesh(new T.TorusGeometry(.085,.012,6,16),'#b9bfc6',0,.56+k*.032,.2,p);a.rotation.x=Math.PI/2+.25}cil(cromo,.05,.03,0,1.1+alt,.2)}else{bola(p,corMat,0,.68,-.4,.17,.17,.38);perfil([[.3,.45],[.62,.52],[.5,1.08,.7,.85],[.4,1.05],[.34,.7,.44,.8]],.46,corMat,p,.08);bx(p,.3,.04,.4,'#222',0,.46,.28)}
   if(cg||xre)for(const s of[-1,1])bx(p,.035,.2,.44,corMat,s*.2,.88+alt,.34,.35);
-  bola(p,corMat,0,.84+alt,-.76,.15,.08,.26);bx(p,.14,.08,.06,'#ff2a2a',0,.86+alt,-1.01);bx(p,.22,.17,.02,'#e8e8e8',0,.65,-1.06,-.2);
+  if(biz)bola(p,corMat,0,.84+alt,-.76,.15,.08,.26);
+  if(i==9)for(let k=0;k<4;k++){const x=-.15+k*.1;liga(tubo(p,cromo,.022),V(x,.6,.28),V(x,.34,.3));liga(tubo(p,cromo,.022),V(x,.34,.3),V(x*.6,.3,0))}bx(p,.14,.08,.06,'#ff2a2a',0,.86+alt,-1.01);bx(p,.22,.17,.02,'#e8e8e8',0,.65,-1.06,-.2);
   liga(tubo(p,cromo,.018),V(-.14,.92+alt,-.7),V(0,.95+alt,-1.02));liga(tubo(p,cromo,.018),V(.14,.92+alt,-.7),V(0,.95+alt,-1.02));
   if(titan){bx(p,.31,.23,.2,corMat,0,1.07,.64,-.1);bx(p,.21,.13,.03,'#fffbe0',0,1.07,.75,-.1)}
   else if(cg){bx(p,.28,.3,.2,corMat,0,1.09,.63,-.35);bx(p,.16,.15,.04,'#fffbe0',0,1.07,.74,-.35);bx(p,.2,.1,.03,'#222',0,1.25,.62,-.5)}
@@ -441,15 +449,47 @@ const AUTOS=[
  {n:'Fusca',p:150,v:27,a:8,c:'#3b82c4'},{n:'Uno com escada',p:250,v:29,a:9,c:'#e8e8e8',escada:true},{n:'Chevette',p:350,v:32,a:10,c:'#b0401f'},
  {n:'Gol quadrado',p:500,v:35,a:11,c:'#d01f1f'},{n:'Saveiro rebaixada',p:700,v:37,a:12,c:'#111317',cacamba:true},{n:'Opala',p:900,v:44,a:14,c:'#5c1220'}];
 const ARMAS=[{pente:12,n:'Pistola',p:0,dano:1,tempo:.45,alc:40,cano:.2},{pente:6,n:'Revólver',p:300,dano:2,tempo:.7,alc:45,cano:.28},{pente:30,n:'Submetralhadora',p:900,dano:1,tempo:.14,alc:35,cano:.34},{pente:5,n:'Espingarda',p:1200,dano:3,tempo:.9,alc:22,cano:.6},{pente:30,n:'Fuzil',p:2500,dano:2,tempo:.16,alc:65,cano:.7}];
-function criaAuto(i){const d=AUTOS[i],g=new T.Group(),c=pintura(d.c),fusca=i==0;
- bx(g,1.8,.55,3.8,c,0,.68,0);
- if(fusca){bola(g,c,0,1.02,-.3,.85,.68,1.25);bola(g,c,0,.86,1.35,.62,.34,.72);bx(g,1.45,.34,.06,matJanOff,0,1.34,.74,-.5)}
- else if(d.cacamba){bx(g,1.7,.66,1.4,matJanOff,0,1.28,.25);bx(g,1.75,.09,1.3,c,0,1.65,.2);for(const s of[-1,1])bx(g,.1,.3,1.5,c,s*.85,1.08,-1.15)}
- else{bx(g,1.68,.6,i==5?1.7:2.1,matJanOff,0,1.25,-.35);bx(g,1.74,.09,i==5?1.5:1.9,c,0,1.57,-.4);for(const s of[-1,1])bx(g,.08,.6,.12,c,s*.84,1.25,-.35)}
- if(d.escada){for(const s of[-1,1])bx(g,.07,.07,3,'#b9bec4',s*.35,1.75,-.3);for(let k=0;k<9;k++)bx(g,.7,.05,.07,'#b9bec4',0,1.75,-1.6+k*.33)}
- const rodas=[];for(const x of[-1,1]){for(const z of[-1.25,1.25]){const w=new T.Group();w.position.set(x*.9,d.cacamba?.33:.38,z);g.add(w);const p=mesh(cylG,'#101010',0,0,0,w);p.scale.set(d.cacamba?.33:.38,.28,d.cacamba?.33:.38);p.rotation.z=Math.PI/2;const r=mesh(cylG,cromo,x*.15,0,0,w);r.scale.set(.22,.03,.22);r.rotation.z=Math.PI/2;bx(w,.04,.36,.06,'#555',x*.18,0,0);rodas.push(w)}
-  bx(g,.34,.16,.06,matLuz,x*.6,.78,1.92);bx(g,.36,.14,.06,'#a01414',x*.6,.78,-1.92)}
- bx(g,1.82,.16,.14,cromo,0,.5,1.95);bx(g,1.82,.16,.14,cromo,0,.5,-1.95);sombra(g);return{g,rodas}}
+// lataria feita pelo perfil lateral, com bordas arredondadas e caixas de roda
+function perfil(pts,larg,m,pai,bev=.07){const f=new T.Shape();pts.forEach((p,k)=>{if(!k)f.moveTo(p[0],p[1]);else if(p.length>2)f.quadraticCurveTo(p[2],p[3],p[0],p[1]);else f.lineTo(p[0],p[1])});
+ const geo=new T.ExtrudeGeometry(f,{depth:larg-bev*2,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:3,curveSegments:10});geo.translate(0,0,-(larg-bev*2)/2);geo.rotateY(-Math.PI/2);return mesh(geo,m,0,0,0,pai)}
+function roda(g,x,z,r,larg){const w=new T.Group();w.position.set(x,r,z);g.add(w);const l=Math.sign(x),gira=o=>{o.rotation.y=Math.PI/2;return o};
+ gira(mesh(new T.TorusGeometry(r*.76,r*.24,12,28),pneu,0,0,0,w)).scale.z=larg/(r*.48);
+ const aro=mesh(cylG,'#8d9298',l*larg*.18,0,0,w);aro.scale.set(r*.55,larg*.4,r*.55);aro.rotation.z=Math.PI/2;
+ gira(mesh(new T.TorusGeometry(r*.53,r*.045,8,28),cromo,l*larg*.42,0,0,w));
+ for(let k=0;k<5;k++)bx(w,.035,r*.52,r*.13,cromo,l*larg*.42,Math.cos(k*1.2566)*r*.27,Math.sin(k*1.2566)*r*.27,k*1.2566);
+ const cubo=mesh(cylG,cromo,l*larg*.45,0,0,w);cubo.scale.set(r*.14,.06,r*.14);cubo.rotation.z=Math.PI/2;return w}
+// [frente, traseira, capô, linha do vidro, teto, coluna frente, teto frente, teto trás, coluna trás]
+const FORMA={hatch:[1.85,-1.75,.9,1.0,1.52,.85,.3,-1.25,-1.65],sedan:[2.05,-2.05,.9,.98,1.48,.75,.15,-.8,-1.35],
+ pickup:[2.05,-2.15,.88,.96,1.46,.8,.25,-.4,-.55],cupe:[2.3,-2.2,.86,.94,1.4,.6,0,-.9,-1.85],bolha:[1.8,-1.75,.82,.95,1.55,.8,.3,-.55,-1.6]};
+function carroceria(g,tipo,c,larg,baixo){const[F,R,hc,hv,ht,cf,tf,tt,ct]=FORMA[tipo],y0=.32-baixo*.5,ra=.34,ex=Math.min(F-.55,1.4),tz=Math.max(R+.6,-1.4),bol=tipo=='bolha';
+ const arco=(z,dir)=>[[z-dir*(ra+.07),y0],[z-dir*ra*.8,y0+.36],[z,y0+.45,z-dir*ra*.55,y0+.46],[z+dir*ra*.8,y0+.36,z+dir*ra*.55,y0+.46],[z+dir*(ra+.07),y0]];
+ const frente=bol?[[F,.6],[F-.45,hc,F+.02,.92],[cf,hv,1.35,hv+.02]]:[[F,.55],[F-.08,hc-.1],[F-.3,hc,F-.1,hc],[cf,hv]];
+ const atras=tipo=='pickup'?[[tt,hv],[tt-.12,.82],[R+.05,.82],[R,.6]]:bol?[[ct,hv],[R,.55,R-.02,.95]]:[[ct,hv],[R+.04,hv-.06],[R,.55]];
+ perfil([[R,y0+.06],...arco(tz,1),...arco(ex,1),[F-.04,y0+.05],...frente,...atras],larg,c,g);
+ const curva=bol?[[cf,hv],[tf,ht,cf-.12,ht-.02],[tt,ht-.02,-.1,ht+.08],[ct,hv,ct+.15,ht-.12]]:[[cf,hv],[tf,ht,(cf+tf)/2+.06,ht-.14],[tt,ht-.01,(tf+tt)/2,ht+.05],[ct,hv]];
+ perfil(curva,larg-.2,matJanOff,g,.05);
+ perfil([[tf+.06,ht-.06],[tt-.03,ht-.06],[tt-.03,ht,tt-.08,ht-.03],[tf+.06,ht,(tf+tt)/2,ht+.08]],larg-.18,c,g,.05);
+ const L=larg/2;for(const s of[-1,1]){const coluna=(z0,z1,esp)=>liga(tubo(g,c,esp),V(s*(L-.11),hv,z0),V(s*(L-.13),ht-.04,z1));
+  coluna(cf,tf+.04,.045);coluna((cf+tt)/2,(tf+tt)/2,.04);coluna(ct+.02,tt,tipo=='pickup'?.06:.075);
+  for(const z of[cf-.12,(cf+tt)/2-.02,Math.max(ct+.15,tz+.45)])bx(g,.008,hv-y0-.14,.014,liso,s*(L+.001),(hv+y0)/2,z);
+  bx(g,.008,.022,ex-tz-.8,liso,s*(L+.002),.62,(ex+tz)/2);
+  bx(g,.03,.03,.13,cromo,s*(L+.012),.82,(cf+tt)/2+.16);bx(g,.03,.03,.13,cromo,s*(L+.012),.82,Math.max(ct+.3,tz+.6));
+  liga(tubo(g,liso,.022),V(s*(L-.06),hv,cf-.12),V(s*(L+.11),hv+.07,cf-.18));bola(g,c,s*(L+.14),hv+.1,cf-.19,.07,.065,.11);
+  for(const z of[ex,tz])roda(g,s*(L-.11),z,ra,.25).position.y=ra}
+ const redondo=tipo=='bolha'||tipo=='cupe';
+ for(const s of[-1,1]){const x=s*(L-.34);
+  if(redondo){const a=mesh(new T.TorusGeometry(.12,.022,8,24),cromo,x,.7,F-(bol?.1:.0),g);bola(g,matLuz,x,.7,a.position.z-.02,.11,.11,.05)}
+  else{bx(g,.38,.17,.05,cromo,x,.68,F-.015);bx(g,.33,.13,.04,matLuz,x,.68,F+.005)}
+  bola(g,'#ff9d1a',s*(L-.09),.66,F-.08,.05,.045,.06);
+  bx(g,.34,.2,.05,'#8a0f10',s*(L-.27),.68,R+.005);bx(g,.3,.06,.06,'#ff3b30',s*(L-.27),.73,R);bx(g,.3,.04,.06,'#e9e9e9',s*(L-.27),.63,R)}
+ bx(g,.7,.17,.04,liso,0,.66,F-.01);for(let k=0;k<4;k++)bx(g,.66,.012,.02,cromo,0,.6+k*.043,F+.012);
+ for(const z of[F+.02,R-.02]){bx(g,larg+.02,.13,.13,cromo,0,y0+.12,z-Math.sign(z)*.04);bx(g,.4,.11,.012,'#eceff2',0,y0+(z>0?.12:.27),z+Math.sign(z)*.03);bx(g,.4,.022,.014,'#1553b8',0,y0+(z>0?.165:.315),z+Math.sign(z)*.032)}
+ liga(tubo(g,cromo,.035),V(L-.4,y0+.02,R+.35),V(L-.4,y0+.02,R-.1))}
+function criaAuto(i){const d=AUTOS[i],g=new T.Group(),c=pintura(d.c),tipo=['bolha','hatch','sedan','hatch','pickup','cupe'][i];
+ carroceria(g,tipo,c,i==5?1.82:1.66,d.cacamba?.12:0);
+ if(d.cacamba){for(const s of[-1,1])bx(g,.09,.2,1.55,c,s*.77,.9,-1.33);bx(g,1.6,.2,.09,c,0,.9,-2.1);bx(g,1.45,.03,1.55,liso,0,.83,-1.33)}
+ if(d.escada){for(const s of[-1,1])bx(g,.06,.06,3,'#b9bec4',s*.33,1.66,-.3);for(let k=0;k<9;k++)bx(g,.66,.04,.06,'#b9bec4',0,1.66,-1.6+k*.33);for(const z of[-1,.2])bx(g,1.3,.05,.07,liso,0,1.6,z)}
+ const rodas=[];g.children.forEach(o=>{if(o.isGroup)rodas.push(o)});sombra(g);return{g,rodas}}
 function criaArma(i){const g=new T.Group(),a=ARMAS[i];bx(g,.05,.08,a.cano,'#17181b',0,.03,a.cano/2);bx(g,.045,.13,.07,'#2a1d14',0,-.05,.02,.25);if(i==1)mesh(cylG,cromo,0,.03,.07,g).scale.set(.045,.08,.045);if(i>1)bx(g,.04,.14,.05,'#222',0,-.07,.14);if(i>2)bx(g,.05,.1,.24,'#5a3a22',0,0,-.14);return g}
 
 /* ---------- ruas: trânsito, pedestres, moedas ---------- */
@@ -457,9 +497,7 @@ const perto=v=>-HALF+Math.max(0,Math.min(N,Math.round((v+HALF)/CELL)))*CELL;
 const rua=()=>-HALF+(rnd()*(N+1)|0)*CELL;
 const ponto=()=>rnd()<.5?[rua(),rnd()*2*HALF-HALF]:[rnd()*2*HALF-HALF,rua()];
 const carros=[...Array(56)].map((_,i)=>{const g=new T.Group(),c=pintura(pick(['#f2f2f2','#b51d1d','#1e3f73','#8b8f94','#d47a10','#17181b','#2d6e4f']));
- bx(g,1.9,.55,4.1,c,0,.72,0);bx(g,1.86,.2,1.1,c,0,1.05,1.3);bx(g,1.74,.62,2,matJanOff,0,1.3,-.25);bx(g,1.8,.09,1.6,c,0,1.66,-.35);
- for(const x of[-1,1]){for(const z of[-1.35,1.35]){const w=mesh(cylG,'#111',x*.92,.38,z,g);w.scale.set(.38,.28,.38);w.rotation.z=Math.PI/2;const r=mesh(cylG,cromo,x*1.07,.38,z,g);r.scale.set(.2,.02,.2);r.rotation.z=Math.PI/2}
-  bx(g,.4,.14,.05,matLuz,x*.65,.82,2.06);bx(g,.4,.14,.05,'#a01414',x*.65,.82,-2.06)}
+ carroceria(g,['hatch','sedan','hatch','pickup','bolha','sedan'][i%6],c,1.68,0);
  sombra(g);scene.add(g);return{g,h:i%2,l:rua(),d:i%4<2?1:-1,p:rnd()*2*HALF-HALF,v:7+rnd()*5,x:0,z:0}});
 const peds=[...Array(40)].map((_,i)=>{const b=boneco({pele:pick(PELES),camisa:pick(['#d33','#27a','#eee','#3a5','#e9a','#444','#fb3','#739']),calca:pick(['#2b4675','#222','#6b5a44','#777']),cabelo:pick(['#1b120c','#4a2c14','#111','#8a6a3a']),cap:rnd()<.25?pick(['#c22','#111','#26c']):null});scene.add(b.g);
  return{b,bi:0,bj:0,s:rnd()*4,v:(.9+rnd()*.7)*(rnd()<.5?1:-1),f:rnd()*7,susto:0,x:0,z:0,novo:true}});
@@ -669,22 +707,37 @@ for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(dedo&&e.
 
 /* ---------- som ---------- */
 let ac,motor,vol,filtro,sir,svol,gasAntes=0;
-// um laço com doze explosões; a velocidade de reprodução segue o giro
-function laco(){const sr=ac.sampleRate,f=30,n=12,len=Math.round(sr*n/f),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0);
- for(let k=0;k<n;k++){const ini=Math.round((k+(Math.random()-.5)*.08)*sr/f),amp=.8+Math.random()*.3;let ru=0;
-  for(let i=0;i<sr*.045;i++){const t=i/sr;ru+=((Math.random()*2-1)-ru)*.35;
-   d[((ini+i)%len+len)%len]+=amp*(Math.exp(-t*95)*(Math.sin(6.283*82*t)+.6*Math.sin(6.283*168*t)+.3*Math.sin(6.283*410*t))+Math.exp(-t*260)*ru*1.6)}}
- let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<len;i++)d[i]/=m;return b}
+// ronco por tipo de motor: [explosões por segundo do laço, cilindros, grave do cano, meio, decaimento, ruído, desigualdade]
+const RONCOS={mono:[34,1,78,205,85,1.2,.05],mono300:[30,1,62,170,70,1.3,.06],quatro:[150,4,155,520,210,.8,.05],carro:[60,4,58,150,75,.9,.1],boxer:[55,4,52,128,60,1.5,.32]};
+const lacos={};
+function laco(tipo){if(lacos[tipo])return lacos[tipo];const[f,cil,g1,g2,dec,rd,des]=RONCOS[tipo],sr=ac.sampleRate,n=cil*12,len=Math.round(sr*n/f),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0);
+ const forca=[...Array(cil)].map((_,k)=>1+(k%2?-des:des)*(1+k%3*.4)),atraso=[...Array(cil)].map((_,k)=>(k%2?des:0)*.45);
+ for(let k=0;k<n;k++){const ini=Math.round((k+atraso[k%cil]+(Math.random()-.5)*.05)*sr/f),amp=forca[k%cil]*(.9+Math.random()*.2),dur=Math.round(sr*Math.min(.09,4/dec));let ru=0,r2=0;
+  for(let i=0;i<dur;i++){const t=i/sr,w=Math.random()*2-1;ru+=(w-ru)*.4;r2+=(ru-r2)*.08;
+   const v=Math.exp(-t*dec)*(Math.sin(6.283*g1*t)+.65*Math.sin(6.283*g1*2.03*t+1)+.4*Math.sin(6.283*g2*t)+.18*Math.sin(6.283*g2*2.7*t))+Math.exp(-t*dec*2.6)*(ru-r2)*rd*2;
+   d[((ini+i)%len+len)%len]+=amp*v*Math.min(1,i/(sr*.0012))*(1-i/dur)}}
+ let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<len;i++)d[i]/=m;return lacos[tipo]=b}
+let tipoSom='mono',corpo,chiado,chvol;
+function troca_motor(t){if(motor){motor.stop();motor.disconnect()}tipoSom=t;motor=ac.createBufferSource();motor.buffer=laco(t);motor.loop=true;motor.connect(sujo);motor.start()}
+let sujo;
 function som(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
- motor=ac.createBufferSource();motor.buffer=laco();motor.loop=true;
- const sujo=ac.createWaveShaper(),curva=new Float32Array(256);for(let i=0;i<256;i++)curva[i]=Math.tanh((i/128-1)*2.4);sujo.curve=curva;
- filtro=ac.createBiquadFilter();vol=ac.createGain();vol.gain.value=0;motor.connect(sujo);sujo.connect(filtro);filtro.connect(vol);vol.connect(ac.destination);motor.start();
+ sujo=ac.createWaveShaper();const curva=new Float32Array(512);for(let i=0;i<512;i++){const x=i/256-1;curva[i]=Math.tanh(x*2.1+.25*x*x)-.06}sujo.curve=curva;
+ corpo=ac.createBiquadFilter();corpo.type='peaking';corpo.frequency.value=130;corpo.Q.value=1.1;corpo.gain.value=7;
+ filtro=ac.createBiquadFilter();vol=ac.createGain();vol.gain.value=0;sujo.connect(corpo);corpo.connect(filtro);filtro.connect(vol);
+ const comp=ac.createDynamicsCompressor();vol.connect(comp);comp.connect(ac.destination);troca_motor('mono');
+ const rb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),rd=rb.getChannelData(0);for(let i=0;i<rd.length;i++)rd[i]=Math.random()*2-1;
+ const rs=ac.createBufferSource();rs.buffer=rb;rs.loop=true;chiado=ac.createBiquadFilter();chiado.type='bandpass';chiado.Q.value=.8;chvol=ac.createGain();chvol.gain.value=0;rs.connect(chiado);chiado.connect(chvol);chvol.connect(comp);rs.start();
  sir=ac.createOscillator();sir.type='triangle';svol=ac.createGain();svol.gain.value=0;sir.connect(svol);svol.connect(ac.destination);sir.start()}ac.resume()}catch(e){}}
 function tranco(){if(ac){vol.gain.setValueAtTime(.01,ac.currentTime)}}
-function somMoto(){const aberto=S.sem&&!furto,t=ac.currentTime,gas=(K.gas||K.grau)&&!P.pe,big=mi()==9?1.5:1;
- motor.playbackRate.setTargetAtTime((13+P.rpm*(aberto?92:80))*big/30,t,.04);
- filtro.frequency.setTargetAtTime((aberto?2200:650)+P.rpm*(aberto?4200:1500)+up('escape')*400+(gas?500:0),t,.05);
- vol.gain.setTargetAtTime(jogando&&!P.caido&&!P.morto&&!P.pe?(gas?.3:.17)*(aberto?1.8:1):0,t,.05);
+function somMoto(){const aberto=S.sem&&!furto,t=ac.currentTime,gas=(K.gas||K.grau)&&!P.pe,c=carro();
+ const tipo=c>=0?(c==0?'boxer':'carro'):mi()==9?'quatro':[2,7,8].includes(mi())?'mono300':'mono';
+ if(tipo!=tipoSom)troca_motor(tipo);
+ const r=Math.max(0,P.rpm),f0=RONCOS[tipo][0],hz=c>=0?30+r*(c==0?135:170):mi()==9?43+r*360:tipo=='mono300'?12+r*62:14+r*(aberto?80:70);
+ motor.playbackRate.setTargetAtTime(hz*(1+(Math.random()-.5)*.025)/f0,t,gas?.06:.13);
+ filtro.frequency.setTargetAtTime((aberto?2600:800)+r*(aberto?4800:2000)+up('escape')*450+(gas?900:0)+(tipo=='quatro'?1400:0),t,.05);
+ const ligado=jogando&&!P.caido&&!P.morto&&!P.pe;
+ vol.gain.setTargetAtTime(ligado?(gas?.42:.22)*(aberto?1.7:1):0,t,.05);
+ chiado.frequency.setTargetAtTime(500+r*2600,t,.05);chvol.gain.setTargetAtTime(ligado?r*(gas?.05:.015):0,t,.08);
  // estouros no escapamento ao soltar o acelerador em giro alto
  if(gasAntes&&!gas&&P.rpm>.55&&(aberto||up('escape'))&&jogando&&!P.pe)for(let k=0;k<3;k++)setTimeout(()=>estampido(aberto?.14:.07),60+k*90+Math.random()*50);
  gasAntes=gas}
