@@ -44,8 +44,15 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;backgro
 #intro{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:28px 14px;text-align:center;text-shadow:0 3px 8px #000}
 #intro b{display:block;font-size:52px;color:#ffd21f;font-style:italic}#intro span{font-size:16px}#intro h1{font-size:30px;font-style:italic;margin-bottom:8px}
 body.abre .hud,body.abre .btn,body.abre #map,body.abre #cel,body.abre #camb,body.abre #desce,body.abre #acao{display:none!important}
-#pula{position:absolute;right:12px;bottom:12px;background:#000a;padding:8px 14px;border-radius:10px}
+#entra{display:flex;flex-direction:column;align-items:center;gap:8px}#entra h1{margin:0}#modos{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#aviso{max-width:320px;text-align:center}
 #cidade{position:absolute;left:0;right:0;bottom:28%;text-align:center;font-size:24px;font-style:italic;pointer-events:none;text-shadow:0 2px 6px #000;transition:opacity .6s;opacity:0}
+#rec{right:calc(82px + env(safe-area-inset-right));bottom:calc(194px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:11px}
+@media(max-height:460px){#rec{right:calc(252px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}}
+#tarefa{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:min(260px,80vw);background:#000c;border-radius:12px;padding:10px;text-align:center;z-index:7}
+#tarefa div{height:10px;background:#444;border-radius:6px;margin-top:8px;overflow:hidden}#tb{display:block;height:100%;width:0;background:#ffd21f}
+#editor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;background:#0b1220f2;border:2px solid #ffd21f;border-radius:14px;padding:12px;text-align:center}
+#editor button{margin:8px 3px 0;padding:10px 12px;border-radius:8px}
+body.editando .edit{outline:2px dashed #ffd21f;display:block!important;pointer-events:auto!important}body.editando .sel2{outline:4px solid #3dff6e}
 #dano{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 30px #e00}
 #tiro{right:calc(12px + env(safe-area-inset-right));bottom:calc(194px + env(safe-area-inset-bottom));width:62px;height:62px;background:#7a1010cc;font-size:11px}
 #desce{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(168px + env(safe-area-inset-top));background:#000a;padding:8px 10px;border-radius:10px;font-size:12px}
@@ -83,20 +90,25 @@ body.abre .hud,body.abre .btn,body.abre #map,body.abre #cel,body.abre #camb,body
 <button id="acao" hidden></button>
 <div id="dano"></div><div id="cidade"></div><button class="btn" id="tiro">🔫<br>ATIRAR</button><button id="desce">🚶 Descer</button>
 <button id="camb">🎥 Câmera</button><button class="btn" id="re">RÉ</button>
+<button class="btn" id="rec">🔄<br><span id="bala"></span></button>
+<div id="tarefa" hidden><b id="tn"></b><div><i id="tb"></i></div></div>
+<div id="editor" hidden><b>Arraste os botões</b><div><button id="menor">➖</button><button id="maior">➕</button><button id="padrao">Padrão</button><button id="salvar">✅ Salvar</button></div></div>
 <div id="mini" hidden><b id="mt"></b><div id="trilho"><div id="alvo"></div><div id="ponta"></div></div><div id="mi"></div><button id="agora">AGORA!</button><button id="desiste">Desistir</button></div>
 <button class="btn" id="l">◀</button><button class="btn" id="r">▶</button>
 <button class="btn" id="emb">EMBREA-<br>GEM</button><button class="btn" id="mdn" hidden>▼</button><button class="btn" id="mup" hidden>▲</button>
 <button class="btn" id="gas">ACELERA</button><button class="btn" id="grau">GRAU</button>
 <button class="btn" id="brk">FREIO</button><button class="btn" id="trk">MANOBRA</button>
-<div id="intro"><div><small>um jogo de</small><b>FELIPE</b><span>Administradores: Arthur e Davi</span></div><h1>GRAU NA QUEBRADA</h1><button id="pula">Pular ▶</button></div>
+<div id="intro"><div><small>um jogo de</small><b>FELIPE</b><span>Administradores: Arthur e Davi</span></div><div id="entra"><h1>GRAU NA QUEBRADA</h1><input id="nick" maxlength="14" placeholder="Seu apelido (online)" style="font:700 16px system-ui;padding:12px;border-radius:10px;border:0;text-align:center;flex:none;-webkit-user-select:text;user-select:text"><div id="modos"><button class="big" id="pula">🏍️ OFFLINE</button><button class="big" id="bonline">🌐 ONLINE</button></div><small id="aviso"></small></div></div>
 <div class="panel" id="start" hidden><h1>GRAU NA<br>QUEBRADA 🏍️</h1>
-<p><b>Grau:</b> acelere e segure GRAU. Ou puxe a <b>EMBREAGEM</b>, acelere e solte para a frente subir no tranco.<br><br><b>📱 Celular:</b> entregas, serviço de policial, GPS, banco e ajustes (câmbio manual, gráficos, hora).<br><br><b>🔧 Oficina:</b> conserto, peças, pintura e motos. Pare na frente dela.<br><br><b>Crime no jogo:</b> pare perto de um caixa eletrônico ou de uma moto estacionada. Moto pega vai para o desmanche.<br><br><b>🚶 Descer</b> para andar a pé. <b>🔫 Atirar</b> mira sozinho na polícia mais próxima.<br><br><b>Câmera:</b> arraste o dedo na tela ou toque em 🎥.<br><br>Teclado: F (atirar), G (descer), V (câmera), R (ré), setas, espaço (grau), C (embreagem), Q/E (marchas), M (manobra), P (celular), Enter (entrar).</p>
-<input id="nick" maxlength="14" placeholder="Seu apelido" style="font:700 16px system-ui;padding:12px;border-radius:10px;border:0;text-align:center;flex:none;-webkit-user-select:text;user-select:text">
+<button class="big" id="play">▶ JOGAR</button>
 <button class="item" id="polbtn" style="text-align:center"></button>
-<button class="big" id="play">JOGAR</button></div>
+<button class="item" id="hudbtn" style="text-align:center">🕹️ Ajeitar os botões</button>
+<details class="item" open><summary>🆕 Novidades</summary><small>• Recarga de arma e animações nas tarefas<br>• Botões que você arrasta e redimensiona<br>• Funciona com controle de PlayStation<br>• Início direto no JOGAR</small></details>
+<details class="item"><summary>❓ Como jogar</summary><p><b>Grau:</b> acelere e segure GRAU. Ou puxe a <b>EMBREAGEM</b>, acelere e solte para a frente subir no tranco.<br><br><b>📱 Celular:</b> entregas, serviço de policial, GPS, banco e ajustes (câmbio manual, gráficos, hora).<br><br><b>🔧 Oficina:</b> conserto, peças, pintura e motos. Pare na frente dela.<br><br><b>Crime no jogo:</b> pare perto de um caixa eletrônico ou de uma moto estacionada. Moto pega vai para o desmanche.<br><br><b>🚶 Descer</b> para andar a pé. <b>🔫 Atirar</b> mira sozinho na polícia mais próxima.<br><br><b>Câmera:</b> arraste o dedo na tela ou toque em 🎥.<br><br>Teclado: F (atirar), G (descer), V (câmera), R (ré), setas, espaço (grau), C (embreagem), Q/E (marchas), M (manobra), P (celular), Enter (entrar).</p></details></div>
 <div class="panel" id="gar" hidden></div>
 <div id="fone" hidden><div id="aparelho"><div id="status"><span id="fh"></span><span id="ilha"></span><span>5G 🔋87%</span></div><div id="tela"></div><button id="home" aria-label="Início"></button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), T=THREE;
@@ -416,7 +428,7 @@ const mochila=bx(EU.body,.5,.48,.34,'#d8231f',0,1.42,-.55);mochila.castShadow=tr
 const AUTOS=[
  {n:'Fusca',p:150,v:27,a:8,c:'#3b82c4'},{n:'Uno com escada',p:250,v:29,a:9,c:'#e8e8e8',escada:true},{n:'Chevette',p:350,v:32,a:10,c:'#b0401f'},
  {n:'Gol quadrado',p:500,v:35,a:11,c:'#d01f1f'},{n:'Saveiro rebaixada',p:700,v:37,a:12,c:'#111317',cacamba:true},{n:'Opala',p:900,v:44,a:14,c:'#5c1220'}];
-const ARMAS=[{n:'Pistola',p:0,dano:1,tempo:.45,alc:40,cano:.2},{n:'Revólver',p:300,dano:2,tempo:.7,alc:45,cano:.28},{n:'Submetralhadora',p:900,dano:1,tempo:.14,alc:35,cano:.34},{n:'Espingarda',p:1200,dano:3,tempo:.9,alc:22,cano:.6},{n:'Fuzil',p:2500,dano:2,tempo:.16,alc:65,cano:.7}];
+const ARMAS=[{pente:12,n:'Pistola',p:0,dano:1,tempo:.45,alc:40,cano:.2},{pente:6,n:'Revólver',p:300,dano:2,tempo:.7,alc:45,cano:.28},{pente:30,n:'Submetralhadora',p:900,dano:1,tempo:.14,alc:35,cano:.34},{pente:5,n:'Espingarda',p:1200,dano:3,tempo:.9,alc:22,cano:.6},{pente:30,n:'Fuzil',p:2500,dano:2,tempo:.16,alc:65,cano:.7}];
 function criaAuto(i){const d=AUTOS[i],g=new T.Group(),c=pintura(d.c),fusca=i==0;
  bx(g,1.8,.55,3.8,c,0,.68,0);
  if(fusca){bola(g,c,0,1.02,-.3,.85,.68,1.25);bola(g,c,0,.86,1.35,.62,.34,.72);bx(g,1.45,.34,.06,matJanOff,0,1.34,.74,-.5)}
@@ -472,7 +484,7 @@ let job=null; // {tipo:'entrega'|'pm'}
 let P=null,gps=null;
 function reset(x=0,z=-10,h=0){P={pe:false,vida:P?P.vida>0?P.vida:100:100,semDano:9,x,z,h,v:0,a:0,w:0,y:0,vy:0,lean:0,pts:0,tempo:0,trk:0,caido:0,inv:2,bumpT:0,marcha:1,rpm:.1,morto:false,emb:false,estouro:0}}
 function procurado(n,t){if(!S.policia)return;if(job&&job.tipo=='pm')return;if(n>W.est){W.est=n;W.longe=0;msg('🚨 '+t,1.8)}}
-function prender(){fechaMini();devolve();const multa=Math.min(S.grana,150*W.est);pagar(-multa,'Multa da polícia');P.pts=0;W=semW();if(job&&job.tipo=='entrega')job=null;reset(8,-22,Math.PI);P.z=-36;P.x=0;vtr.forEach(c=>poe(c));msg(`🚔 Você foi abordado!<br><small>Multa de R$ ${multa} e liberado na delegacia</small>`,3.5)}
+function prender(){cancelaTarefa();fechaMini();devolve();const multa=Math.min(S.grana,150*W.est);pagar(-multa,'Multa da polícia');P.pts=0;W=semW();if(job&&job.tipo=='entrega')job=null;reset(8,-22,Math.PI);P.z=-36;P.x=0;vtr.forEach(c=>poe(c));msg(`🚔 Você foi abordado!<br><small>Multa de R$ ${multa} e liberado na delegacia</small>`,3.5)}
 const topo=()=>carro()>=0?AUTOS[carro()].v*(S.saude<30?.7:1):MOTOS[mi()].v*(1+up('motor')*.07)*(S.saude<30?.7:1);
 function policia(dt,t){
  const pm=job&&job.tipo=='pm';let menor=1e9,visto=false;
@@ -516,7 +528,7 @@ function sairPM(){job=null;riderC.g.visible=true;riderP.g.visible=false;EU.monta
 function trabalho(dt){
  const e=job&&job.tipo=='entrega';mochila.visible=!!(e&&job.fase==1);
  if(!e)return;
- if(job.fase==0){if(Math.hypot(P.x-LOCAIS.lanche.x,P.z-LOCAIS.lanche.z)<4.5&&P.v<6){job.fase=1;job.t=Math.round(25+job.d/8);msg('🍔 Pedido na mochila!',1.5)}}
+ if(job.fase==0){if(!tarefa&&Math.hypot(P.x-LOCAIS.lanche.x,P.z-LOCAIS.lanche.z)<4.5&&P.v<6){const j=job;fazer('🍔 Guardando o pedido...',1.5,()=>{if(job!==j)return;j.fase=1;j.t=Math.round(25+j.d/8);msg('🍔 Pedido na mochila!',1.5)})}}
  else{job.t-=dt;if(Math.hypot(P.x-job.x,P.z-job.z)<4&&P.v<9){const v=Math.round(job.v*(job.estado/100)*(job.t>0?1.2:.6));pagar(v,'Entrega para '+job.nome);S.entregas++;save();msg(`✅ Entregue! +R$ ${v}<br><small>${job.t>0?'No prazo, com gorjeta':'Atrasado'}</small>`,3);job=null;novasOfertas()}}}
 function destino(){if(job&&job.tipo=='pm')return{x:bandido.x,z:bandido.z,n:'Suspeito'};if(gps)return gps;if(furto)return LOCAIS.desmanche;if(job)return job.fase?{x:job.x,z:job.z,n:job.nome}:LOCAIS.lanche;return null}
 
@@ -533,14 +545,14 @@ function troca(d){if(!S.manual)return;if(!K.emb){msg('Puxe a embreagem para troc
 toque('trk',manobra);toque('mup',()=>troca(1));toque('mdn',()=>troca(-1));
 const TEC={arrowleft:'l',arrowright:'r',arrowup:'gas',arrowdown:'brk',' ':'grau',a:'l',d:'r',w:'gas',s:'brk',c:'emb',r:'re'};
 // F atira, G desce ou sobe
-addEventListener('keydown',e=>{if(e.target.id=='nick')return;const k=e.key.toLowerCase();if(TEC[k]){K[TEC[k]]=1;e.preventDefault()}if(e.repeat)return;if(k=='m')manobra();if(k=='v')trocaCam();if(k=='f')atirar();if(k=='g')descer();if(k=='e')troca(1);if(k=='q')troca(-1);if(k=='p')$('fone').hidden?abrirFone():fecharFone();if(k=='enter'&&!$('acao').hidden){e.preventDefault();acao()}});
+addEventListener('keydown',e=>{if(e.target.id=='nick')return;const k=e.key.toLowerCase();if(TEC[k]){K[TEC[k]]=1;e.preventDefault()}if(e.repeat)return;if(k=='m')manobra();if(k=='v')trocaCam();if(k=='f')atirar();if(k=='x')recarregar();if(k=='g')descer();if(k=='e')troca(1);if(k=='q')troca(-1);if(k=='p')$('fone').hidden?abrirFone():fecharFone();if(k=='enter'&&!$('acao').hidden){e.preventDefault();acao()}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(TEC[k])K[TEC[k]]=0});
 addEventListener('blur',soltar);addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- a pé ---------- */
 const eu=boneco(CIVIL);scene.add(eu.g);eu.g.visible=false;
 let moto0={x:0,z:0,h:0},passo=0;
-function descer(){if(!jogando||mini||P.caido>0)return;
+function descer(){if(!jogando||mini||tarefa||P.caido>0)return;
  if(P.pe){if(Math.hypot(P.x-moto0.x,P.z-moto0.z)>3){msg('Chegue perto da sua moto',1.2);return}Object.assign(P,{x:moto0.x,z:moto0.z,h:moto0.h,pe:false,v:0});botoes();return}
  if(Math.abs(P.v)>1.5||P.a>.05){msg('Pare a moto para descer',1.2);return}
  moto0={x:P.x,z:P.z,h:P.h};P.v=0;P.pe=true;P.pts=0;
@@ -561,7 +573,7 @@ function risco(a,b){const r=riscos[ir++%16];TMP.subVectors(b,a);const l=TMP.leng
 function estampido(f){if(!ac)return;const n=ac.sampleRate*.18|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*9);
  const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=f;src.connect(g);g.connect(ac.destination);src.start()}
 function atirar(){
- if(!jogando||mini||P.caido>0||recarga>0)return;const arma=ARMAS[S.arma];recarga=arma.tempo;estampido(.2+arma.dano*.09);
+ if(!jogando||mini||tarefa||recT>0||P.caido>0||recarga>0)return;const arma=ARMAS[S.arma];if(balas[S.arma]<=0){recarregar();return}balas[S.arma]--;recarga=arma.tempo;estampido(.2+arma.dano*.09);
  const pm=job&&job.tipo=='pm',alvos=pm?[bandido]:[...vtr.filter(c=>c.g.visible&&!(c.fora_>0)),...[...outros].map(([id,o])=>({x:o.x,z:o.z,jid:id}))];
  let alvo=null,md=arma.alc;for(const c of alvos){const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<md&&livre(P.x,P.z,c.x,c.z)){md=d;alvo=c}}
  const de=V(P.x,1.35+P.y,P.z),ate=alvo?V(alvo.x,1.2,alvo.z):V(P.x+Math.sin(P.h)*40,1.3,P.z+Math.cos(P.h)*40);risco(de,ate);solta(P.x+Math.sin(P.h),1.4+P.y,P.z+Math.cos(P.h),'#ffd24a',.12,.08);
@@ -580,7 +592,7 @@ function revide(dt){
   if(c.cd>0||d>30||P.caido>0||!livre(c.x,c.z,P.x,P.z))continue;c.cd=1.3+Math.random()*1.2;estampido(Math.max(.05,.2*(1-d/35)));
   const acerta=Math.random()<(P.v>12?.18:.42);risco(V(c.x,1.4,c.z),V(P.x+(acerta?0:Math.random()*4-2),1.2+P.y,P.z+(acerta?0:Math.random()*4-2)));
   if(acerta){P.vida-=8;P.semDano=0;$('dano').style.opacity=.7;setTimeout(()=>$('dano').style.opacity=0,150);if(P.vida<=0){derrubado();return}}}}
-function derrubado(){fechaMini();devolve();const c=Math.min(S.grana,250);pagar(-c,'Hospital');W=semW();if(job&&job.tipo=='entrega')job=null;if(job)job.tiroteio=false;reset(8,-22,Math.PI);P.x=0;P.z=-36;botoes();vtr.forEach(c=>{c.hp=3;c.fora_=0;c.g.rotation.z=0;poe(c)});msg(`🏥 Você foi derrubado<br><small>Atendimento: R$ ${c}</small>`,3.5)}
+function derrubado(){cancelaTarefa();fechaMini();devolve();const c=Math.min(S.grana,250);pagar(-c,'Hospital');W=semW();if(job&&job.tipo=='entrega')job=null;if(job)job.tiroteio=false;reset(8,-22,Math.PI);P.x=0;P.z=-36;botoes();vtr.forEach(c=>{c.hp=3;c.fora_=0;c.g.rotation.z=0;poe(c)});msg(`🏥 Você foi derrubado<br><small>Atendimento: R$ ${c}</small>`,3.5)}
 toque('tiro',atirar);toque('desce',descer);
 let autoMesh=null,autoId=-1,armaMesh=null,armaId=-1;
 function meuVeiculo(dt){const c=carro();
@@ -614,20 +626,20 @@ function tenta(){if(!mini)return;const m=mini;if(m.pos>=m.ini&&m.pos<=m.ini+m.la
 toque('agora',tenta);$('desiste').onclick=fechaMini;
 function alvoProximo(){
  const d=o=>Math.hypot(P.x-o.x,P.z-o.z),pm=job&&job.tipo=='pm';
- if(furto&&!P.pe&&d(LOCAIS.desmanche)<5){return d(LOCAIS.desmanche)<5?{t:'🔩 DESMANCHAR A MOTO',f:()=>W.est?msg('Despiste a polícia primeiro!',2):desmanchar()}:null}
+ if(furto&&!P.pe&&d(LOCAIS.desmanche)<5){return d(LOCAIS.desmanche)<5?{t:'🔩 DESMANCHAR A MOTO',f:()=>W.est?msg('Despiste a polícia primeiro!',2):fazer('🔩 Desmontando a moto...',4,desmanchar)}:null}
  if(pm)return null;
  if(!(bancoEspera>0)&&d(LOCAIS.banco)<6)return{t:'🏦 ASSALTAR O BANCO',f:assaltaBanco};
  if(!P.pe&&!W.est&&d(LOCAIS.oficina)<5)return{t:'🔧 ENTRAR NA OFICINA',f:entrar};
  const v=peds.find(p=>p.b.g.visible&&!(p.roubado>0)&&d(p)<(P.pe?2.5:4.5));
- if(v)return{t:'💰 ASSALTAR',f:()=>{const q=40+(Math.random()*180|0);v.roubado=90;v.rendido=1.5;pagar(q,'Assalto');procurado(2,'A vítima chamou a polícia!');msg(`💰 +R$ ${q}<br><small>Agora foge!</small>`,2)}};
+ if(v)return{t:'💰 ASSALTAR',f:()=>{v.roubado=90;v.rendido=2;fazer('👜 Pegando a carteira...',1.2,()=>{const q=40+(Math.random()*180|0);pagar(q,'Assalto');procurado(2,'A vítima chamou a polícia!');msg(`💰 +R$ ${q}<br><small>Agora foge!</small>`,2)})}};
  const c=caixas.find(c=>c.espera<=0&&d(c)<4);
- if(c)return{t:'🏧 ARROMBAR CAIXA',f:()=>{procurado(1,'O alarme do caixa disparou!');abreMini('Arrombando o caixa',.2,.9,()=>{const v=250+(Math.random()*400|0);c.espera=150;pagar(v,'Caixa eletrônico');procurado(3,'Roubo a caixa! Foge!');msg(`💰 +R$ ${v}<br><small>Agora foge!</small>`,2.5)},()=>{c.espera=60;procurado(2,'Deu errado, chamaram a polícia!')})}};
+ if(c)return{t:'🏧 ARROMBAR CAIXA',f:()=>{procurado(1,'O alarme do caixa disparou!');abreMini('Arrombando o caixa',.2,.9,()=>fazer('💵 Pegando o dinheiro...',2.5,()=>{const v=250+(Math.random()*400|0);c.espera=150;pagar(v,'Caixa eletrônico');procurado(3,'Roubo a caixa! Foge!');msg(`💰 +R$ ${v}<br><small>Agora foge!</small>`,2.5)}),()=>{c.espera=60;procurado(2,'Deu errado, chamaram a polícia!')})}};
  const p=paradas.find(p=>p.espera<=0&&d(p)<3.5);
- if(p)return{t:`🔑 METER MICHA (${MOTOS[p.mod].n})`,f:()=>abreMini('Forçando a ignição',.24,.75,()=>pegarMoto(p),()=>{p.espera=45;procurado(1,'O alarme da moto disparou!')})};
+ if(p)return{t:`🔑 METER MICHA (${MOTOS[p.mod].n})`,f:()=>abreMini('Forçando a ignição',.24,.75,()=>fazer('🔑 Ligando a moto...',2,()=>pegarMoto(p)),()=>{p.espera=45;procurado(1,'O alarme da moto disparou!')})};
  return null}
 let bancoEspera=0;
-function assaltaBanco(){procurado(3,'O alarme do banco disparou!');abreMini('Abrindo o cofre',.18,1,()=>{const v=3000+(Math.random()*3000|0);bancoEspera=300;pagar(v,'Assalto ao banco');procurado(5,'Assalto a banco! Cerco total!');msg(`💰💰 +R$ ${v}<br><small>A cidade toda atrás de você!</small>`,3.5)},()=>{bancoEspera=90;procurado(4,'O cofre travou! Foge!')})}
-function acao(){if(!jogando||mini||P.caido>0||Math.abs(P.v)>=3)return;const a=alvoProximo();if(a)a.f()}
+function assaltaBanco(){procurado(3,'O alarme do banco disparou!');abreMini('Abrindo o cofre',.18,1,()=>fazer('💰 Enchendo a mochila...',4,()=>{const v=3000+(Math.random()*3000|0);bancoEspera=300;pagar(v,'Assalto ao banco');procurado(5,'Assalto a banco! Cerco total!');msg(`💰💰 +R$ ${v}<br><small>A cidade toda atrás de você!</small>`,3.5)}),()=>{bancoEspera=90;procurado(4,'O cofre travou! Foge!')})}
+function acao(){if(!jogando||mini||tarefa||P.caido>0||Math.abs(P.v)>=3)return;const a=alvoProximo();if(a)a.f()}
 function crimes(dt){
  bancoEspera-=dt;for(const c of caixas){c.espera-=dt;c.tela.color.set(c.espera>0?'#222222':'#4fd8ff')}
  for(const p of paradas){p.espera-=dt;p.m.root.visible=p.espera<=0||(!furto&&p.espera<60);p.m.root.visible=p.m.root.visible&&Math.hypot(P.x-p.x,P.z-p.z)<110}
@@ -686,6 +698,7 @@ function app(p){pagina=p;const t=$('tela');t.innerHTML='';$('fh').textContent=ho
  if(p=='config'){h('⚙️ Ajustes');item(t,'Câmbio: '+(S.manual?'MANUAL':'AUTOMÁTICO'),S.manual?'Segure a embreagem e toque ▲ ▼':'As marchas trocam sozinhas',()=>{S.manual=!S.manual;save();cambio();app(p)});
   item(t,'Gráficos: '+(S.graf?'ULTRA':'LEVES'),'Use LEVES se o jogo travar',()=>{S.graf=S.graf?0:1;save();graficos();app(p)});
   item(t,'Polícia: '+(S.policia?'ATIVADA':'DESATIVADA'),S.policia?'Toque para rodar sem perseguição':'Cidade livre. Toque para ativar',()=>{ligaPolicia();app(p)});
+  item(t,'🕹️ Ajeitar os botões','Arraste e mude o tamanho',editarHud);
   item(t,'⏩ Avançar 4 horas','Agora são '+horaTxt(),()=>{hora=(hora+4)%24;app(p)})}}
 function cambio(){$('mup').hidden=$('mdn').hidden=!S.manual}
 function abrirFone(){if(!$('start').hidden||!$('gar').hidden)return;jogando=false;soltar();$('fone').hidden=false;app('')}
@@ -698,7 +711,7 @@ function oficina(aviso){const g=$('gar');const sc=g.scrollTop;g.innerHTML='<h1>O
  const txt=s=>{const d=document.createElement('p');d.textContent=s;g.appendChild(d)};
  const compra=(v,nome,f)=>{if(S.grana<v){oficina(`Faltam R$ ${v-S.grana} para ${nome}.`);return}pagar(-v,nome);f();save();oficina()};
  txt(`Saldo: R$ ${S.grana}`);if(aviso)txt(aviso);
- const custo=Math.ceil((100-S.saude)*3);item(g,`🛠️ Conserto — ${custo?'R$ '+custo:'moto em dia'}`,`Estado: ${S.saude|0}%. Abaixo de 30% a moto perde força.`,custo?()=>compra(custo,'o conserto',()=>S.saude=100):null);
+ const custo=Math.ceil((100-S.saude)*3);item(g,`🛠️ Conserto — ${custo?'R$ '+custo:'moto em dia'}`,`Estado: ${S.saude|0}%. Abaixo de 30% a moto perde força.`,custo?()=>{if(S.grana<custo){oficina('Falta dinheiro para o conserto.');return}fazer('🛠️ Consertando a moto...',3,()=>compra(custo,'o conserto',()=>S.saude=100))}:null);
  txt(`Peças para a ${MOTOS[S.moto].n}`);
  for(const[k,[n,d,p]]of Object.entries(PECAS)){const lv=up(k),v=p*(lv+1);item(g,`${n} ${'●'.repeat(lv)}${'○'.repeat(3-lv)} — ${lv<3?'R$ '+v:'máximo'}`,d,lv<3?()=>compra(v,n,()=>(S.up[S.moto]||(S.up[S.moto]={}))[k]=lv+1):null)}
  txt('Visual e ronco');
@@ -718,13 +731,71 @@ function rotuloPol(){$('polbtn').textContent='🚓 Polícia: '+(S.policia?'ATIVA
 $('polbtn').onclick=ligaPolicia;rotuloPol();
 $('play').onclick=()=>{try{localStorage.setItem('grau-nick',$('nick').value)}catch(e){}$('nick').blur();$('start').hidden=true;jogando=true;som();conecta()};
 addEventListener('pointerdown',()=>{if(ac)ac.resume()});
+if(!window.claude&&location.protocol.startsWith('http')){
+ for(const[r,h]of[['manifest','manifest.json'],['apple-touch-icon','icone-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)}
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ---------- fumaça e faísca ---------- */
 const parts=[...Array(60)].map(()=>{const m=new T.Mesh(sphG,new T.MeshBasicMaterial({transparent:true,depthWrite:false}));m.visible=false;scene.add(m);return{m,v:0,max:1}});let ip=0;
 function solta(x,y,z,c,s,vida){const p=parts[ip++%60];p.m.position.set(x,y,z);p.m.material.color.set(c);p.m.scale.setScalar(s);p.m.visible=true;p.v=p.max=vida}
 
+/* ---------- recarga e animações das tarefas ---------- */
+const balas=ARMAS.map(a=>a.pente);let recT=0,recArma=0,tarefa=null;
+const RECARGA=1.6;
+function recarregar(){if(!jogando||recT>0||tarefa||balas[S.arma]>=ARMAS[S.arma].pente)return;recT=RECARGA;recArma=S.arma;clique(500);setTimeout(()=>clique(900),900)}
+function clique(f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.08);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}
+function fazer(nome,dur,fim){soltar();P.v=0;tarefa={t:0,dur,fim};$('tn').textContent=nome;$('tarefa').hidden=false}
+function cancelaTarefa(){tarefa=null;$('tarefa').hidden=true}
+function animacoes(dt,t){
+ if(recT>0&&jogando){recT-=dt;if(recT<=0){balas[recArma]=ARMAS[recArma].pente;clique(1200)}}
+ if(tarefa){tarefa.t+=dt;$('tb').style.width=Math.min(100,tarefa.t/tarefa.dur*100)+'%';if(Math.random()<dt*5)clique(300+Math.random()*500);if(tarefa.t>=tarefa.dur){const f=tarefa.fim;cancelaTarefa();f()}}
+ $('bala').textContent=recT>0?'...':balas[S.arma]+'/'+ARMAS[S.arma].pente;
+ const pm=job&&job.tipo=='pm',b=P.pe?eu:pm?riderP:riderC,arm=recT>0,mexe=!!tarefa;
+ if(armaMesh){armaMesh.rotation.set(0,0,0);armaMesh.position.set(.27,.86,.08)}
+ if(!arm&&!mexe){if(!P.pe&&armaNaMoto)armaNaMoto.visible=false;return}
+ if(P.pe)andar(b,0);else pilotar(b,0,t);
+ if(arm){const k=1-recT/RECARGA,desce=Math.sin(Math.min(1,k*1.25)*Math.PI);
+  J.br[1][0].set(.3,1.2,.12);J.br[1][1].set(.16,1.2,.4); // mão da arma
+  J.br[0][0].set(-.3,1.12,.06);J.br[0][1].set(.1-desce*.3,1.14-desce*.34,.4-desce*.28); // outra mão busca o pente
+  if(P.pe&&armaMesh){armaMesh.position.set(.16,1.2,.42);armaMesh.rotation.set(-.3,0,desce*.9)}
+  if(!P.pe){if(!armaNaMoto){armaNaMoto=criaArma(S.arma);EU.body.add(armaNaMoto)}armaNaMoto.visible=true;armaNaMoto.position.set(.16,1.2,.42);armaNaMoto.rotation.set(-.3,0,desce*.9)}}
+ else{const m=Math.sin(t*14);J.br[0][0].set(-.3,1.18,.2);J.br[1][0].set(.3,1.18,.2);J.br[0][1].set(-.12,1.02+m*.09,.48);J.br[1][1].set(.12,1.02-m*.09,.48)}
+ b.pose(J.q,J.o,J.br,J.pn)}
+let armaNaMoto=null;
+/* ---------- ajeitar os botões ---------- */
+const HUD=['top','map','cel','camb','desce','l','r','emb','re','mdn','mup','gas','brk','grau','trk','tiro','rec'];
+const lado=()=>innerWidth>innerHeight?'deitado':'empe';let editando=false,sel=null;
+HUD.forEach(id=>$(id).classList.add('edit'));
+function aplicaHud(){const h=(S.hud&&S.hud[lado()])||{};for(const id of HUD){const e=$(id),c=h[id];
+ if(!c){e.style.left=e.style.top=e.style.right=e.style.bottom=e.style.transform='';continue}
+ Object.assign(e.style,{left:c.x*100+'%',top:c.y*100+'%',right:'auto',bottom:'auto',transform:`translate(-50%,-50%) scale(${c.s})`})}}
+function cfg(id){S.hud=S.hud||{};const h=S.hud[lado()]||(S.hud[lado()]={});if(!h[id]){const r=$(id).getBoundingClientRect();h[id]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1}}return h[id]}
+let voltaPara=null;
+function editarHud(){voltaPara=!$('start').hidden?'start':'jogo';$('fone').hidden=true;$('start').hidden=true;jogando=false;soltar();editando=true;document.body.classList.add('editando');$('editor').hidden=false}
+function fimHud(){editando=false;if(sel)$(sel).classList.remove('sel2');sel=null;document.body.classList.remove('editando');$('editor').hidden=true;save();if(voltaPara=='start')$('start').hidden=false;else jogando=true}
+let arrasta=null;
+addEventListener('pointerdown',e=>{if(!editando)return;if(e.target.closest('#editor'))return;e.stopPropagation();e.preventDefault();const el=e.target.closest('.edit');if(!el)return;if(sel)$(sel).classList.remove('sel2');sel=el.id;el.classList.add('sel2');arrasta=e.pointerId},true);
+addEventListener('pointermove',e=>{if(!editando||arrasta!==e.pointerId)return;const c=cfg(sel);c.x=Math.max(.04,Math.min(.96,e.clientX/innerWidth));c.y=Math.max(.04,Math.min(.96,e.clientY/innerHeight));aplicaHud()},true);
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>arrasta=null,true);
+addEventListener('click',e=>{if(editando&&!e.target.closest('#editor')){e.stopPropagation();e.preventDefault()}},true);
+const escala=d=>{if(!sel)return;const c=cfg(sel);c.s=Math.max(.6,Math.min(1.7,c.s+d));aplicaHud()};
+$('menor').onclick=()=>escala(-.1);$('maior').onclick=()=>escala(.1);$('padrao').onclick=()=>{if(S.hud)delete S.hud[lado()];aplicaHud()};$('salvar').onclick=fimHud;
+$('hudbtn').onclick=editarHud;addEventListener('resize',aplicaHud);aplicaHud();
+toque('rec',recarregar);
+
+/* ---------- controle (PlayStation, Xbox) ---------- */
+let padAntes=[],padUsa={};
+function controle(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(x=>x);if(!p)return;
+ const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),novo=i=>b(i)&&!padAntes[i],x=p.axes[0]||0;
+ const quer={l:x<-.35||b(14),r:x>.35||b(15),gas:b(7),brk:b(6),grau:b(0),emb:b(4),re:b(13)&&!S.manual};
+ for(const k in quer){if(quer[k]){K[k]=1;padUsa[k]=1}else if(padUsa[k]){K[k]=0;padUsa[k]=0}}
+ if(intro&&novo(0))fimIntro();
+ else if(!$('start').hidden&&(novo(0)||novo(9)))$('play').click();
+ else{if(b(5))atirar();if(novo(2))recarregar();if(novo(1))acao();if(novo(3))descer();if(novo(12))troca(1);if(novo(13))troca(-1);if(novo(11))trocaCam();if(novo(9))$('fone').hidden?abrirFone():fecharFone()}
+ padAntes=p.buttons.map(q=>q.pressed)}
+
 /* ---------- online ---------- */
-let ws=null,meuId=0;const outros=new Map();
+let ws=null,meuId=0,modoOn=false;const outros=new Map();
 try{$('nick').value=localStorage.getItem('grau-nick')||''}catch(e){}
 function etiqueta(t){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.font='900 34px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.strokeStyle='#000';x.strokeText(t,128,28);x.fillStyle='#fff';x.fillText(t,128,28);
  const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthWrite:false}));s.scale.set(2.6,.57,1);return s}
@@ -732,9 +803,52 @@ const cargo=n=>({felipe:'👑 CRIADOR ',arthur:'🛡️ ADM ',davi:'🛡️ ADM 
 function novoOutro(e){const auto=e.k>=0?criaAuto(e.k):null;if(auto)scene.add(auto.g);const cor=pintura(e.c),moto=criaMoto(cor);moto.monta(e.m);const b=boneco(CIVIL),pe=boneco({...CIVIL,capacete:null,cap:'#111111'}),nome=etiqueta(cargo(e.n)+e.n);moto.body.add(b.g);scene.add(pe.g,nome);pilotar(b,0,0);
  return{moto,cor,b,pe,nome,auto,k:e.k,m:e.m,n:e.n,x:e.x,y:e.y,z:e.z,h:e.h,a:e.a,l:e.l,f:0,e}}
 function tiraOutro(o){if(o.auto)scene.remove(o.auto.g);scene.remove(o.moto.root,o.pe.g,o.nome)}
+/* sala direta entre celulares: quem cria faz o papel do servidor */
+const LINKSALA=new URLSearchParams(location.search).get('sala');
+const codSala=(LINKSALA||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+let meuCod='',peer=null,relogio=0;
+const sorteia=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+const num=(v,l)=>Number.isFinite(v)?Math.max(-l,Math.min(l,v)):0;
+const limpa=m=>({n:String(m.n||'Piloto').slice(0,14),x:num(m.x,500),y:num(m.y,50),z:num(m.z,500),h:num(m.h,1e6),a:num(m.a,2),l:num(m.l,2),m:Math.max(0,Math.min(9,m.m|0)),k:Number.isInteger(m.k)&&m.k>=0&&m.k<=5?m.k:-1,c:/^#[0-9a-f]{6}$/i.test(m.c)?m.c:'#c4151c',pe:!!m.pe});
+function criaSala(){
+ if(peer)peer.destroy();clearInterval(relogio);
+ const w={readyState:0,onmessage:null,onclose:null},entrega=o=>w.onmessage&&w.onmessage({data:JSON.stringify(o)});
+ const cai=()=>{if(w.readyState==3)return;w.readyState=3;clearInterval(relogio);if(w.onclose)w.onclose()};
+ if(!window.Peer){msg('Sem internet para o online. Recarregue a página.',4);w.send=()=>{};return w}
+ if(codSala){ // convidado
+  const p=peer=new Peer();let c=null;
+  p.on('open',()=>{c=p.connect('grauq-'+codSala,{serialization:'json'});
+   c.on('open',()=>w.readyState=1);c.on('data',d=>{if(w.onmessage)w.onmessage({data:d})});c.on('close',cai)});
+  p.on('error',e=>{if(e.type=='peer-unavailable')msg('Sala fechada. Peça pro dono abrir o jogo.',3);cai()});
+  w.send=d=>{if(c&&c.open)c.send(d)};return w}
+ // dono da sala
+ try{meuCod=localStorage.getItem('grau-sala')||''}catch(e){}
+ if(!meuCod)meuCod=sorteia();
+ const js=new Map(),eu={id:1,estado:null,tiro:0};js.set(1,eu);let prox=2;
+ const manda=(j,o)=>{if(j===eu)entrega(o);else if(j.c.open)j.c.send(JSON.stringify(o))};
+ const trata=(j,d)=>{let m;try{m=JSON.parse(d)}catch(e){return}if(!m)return;
+  if(m.t=='eu')j.estado=limpa(m);
+  else if(m.t=='tiro'){const a=js.get(m.alvo);if(!a||!a.estado||!j.estado||Date.now()-j.tiro<130||Math.hypot(a.estado.x-j.estado.x,a.estado.z-j.estado.z)>70)return;j.tiro=Date.now();manda(a,{t:'levou',de:j.id,dano:[1,2,1,3,2][m.arma]||1})}};
+ const p=peer=new Peer('grauq-'+meuCod);
+ p.on('open',()=>{w.readyState=1;try{localStorage.setItem('grau-sala',meuCod)}catch(e){}entrega({t:'oi',id:1});msg('Sala aberta!<br><small>Toque no 🟢 pra chamar os amigos</small>',4)});
+ p.on('connection',c=>{let j=null;c.on('open',()=>{if(js.size>=8){c.send('{"t":"cheio"}');setTimeout(()=>c.close(),500);return}j={id:prox++,c,estado:null,tiro:0,visto:Date.now()};js.set(j.id,j);manda(j,{t:'oi',id:j.id})});
+  c.on('data',d=>{if(j){j.visto=Date.now();trata(j,d)}});c.on('close',()=>{if(j)js.delete(j.id)})});
+ p.on('disconnected',()=>{if(!p.destroyed)setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000)});
+ p.on('error',e=>{if(e.type=='unavailable-id'){try{localStorage.removeItem('grau-sala')}catch(x){}meuCod=''}if(!p.open)cai()});
+ w.send=d=>trata(eu,d);
+ relogio=setInterval(()=>{for(const j of js.values()){if(j!==eu&&Date.now()-j.visto>10000){js.delete(j.id);j.c.close();continue}
+   const lista=[];for(const o of js.values())if(o!==j&&o.estado)lista.push({id:o.id,...o.estado});manda(j,{t:'todos',lista})}},80);
+ return w}
+function convida(){
+ const u=location.origin+location.pathname+'?sala='+(codSala||meuCod);
+ if(navigator.share)navigator.share({title:'Grau na Quebrada',text:'Bora jogar!',url:u}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>msg('Link copiado!',2),()=>prompt('Copie o link:',u));
+ else prompt('Copie o link:',u)}
+$('online').style.pointerEvents='auto';$('online').onclick=convida;
+if(codSala)$('bonline').textContent='🌐 ENTRAR NA SALA';
 function conecta(){
- if(window.claude||!location.protocol.startsWith('http'))return;
- ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);
+ if(!modoOn||window.claude||!location.protocol.startsWith('http'))return;
+ ws=criaSala();
  ws.onmessage=ev=>{const m=JSON.parse(ev.data);
   if(m.t=='oi')meuId=m.id;
   if(m.t=='cheio')msg('Servidor cheio',3);
@@ -752,10 +866,10 @@ function animaOutros(dt){const k=Math.min(1,dt*10);
   if(e.pe){o.f+=d*2.6;o.pe.g.position.set(o.x,.02,o.z);o.pe.g.rotation.y=o.h;andar(o.pe,d>.01?o.f:0)}
   else{o.moto.root.position.set(o.x,o.y,o.z);o.moto.root.rotation.y=o.h;o.moto.lean.rotation.z=o.l;o.moto.tilt.rotation.x=-o.a;o.moto.rodas.forEach(r=>r.rotation.x+=d/.42)}
   o.nome.position.set(o.x,o.y+2.7+o.a,o.z)}
- $('online').textContent=ws?(ws.readyState==1?'🟢 Online: '+(outros.size+1)+' no mapa':'🔴 Sem conexão'):''}
+ $('online').textContent=ws?(ws.readyState==1?'🟢 '+(outros.size+1)+' no mapa · 📨 CONVIDAR':'🔴 Sem conexão'):''}
 
 /* ---------- atualização ---------- */
-function cair(t){if(P.caido>0||P.inv>0)return;P.caido=2.2;S.saude=Math.max(0,S.saude-14);if(job&&job.tipo=='entrega'&&job.fase)job.estado=Math.max(20,job.estado-25);save();msg('💥 '+t+(P.pts>0?`<br><small>perdeu R$ ${P.pts|0}</small>`:''),2.2);P.pts=0;P.tempo=0;P.trk=0;try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function cair(t){if(P.caido>0||P.inv>0)return;cancelaTarefa();P.caido=2.2;S.saude=Math.max(0,S.saude-14);if(job&&job.tipo=='entrega'&&job.fase)job.estado=Math.max(20,job.estado-25);save();msg('💥 '+t+(P.pts>0?`<br><small>perdeu R$ ${P.pts|0}</small>`:''),2.2);P.pts=0;P.tempo=0;P.trk=0;try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
 function pousar(){const p=P.pts|0;if(p>0){const rec=p>S.rec;if(rec)S.rec=p;pagar(p,'Grau');msg(rec?`🏆 RECORDE! +R$ ${p}`:`Boa! +R$ ${p}`,1.4)}P.pts=0;P.tempo=0;P.trk=0}
 const FAIXA=[.25,.45,.63,.82,1],FORCA=[1.35,1.15,1,.86,.72];
 function update(dt){
@@ -773,6 +887,7 @@ function update(dt){
   const d=Math.hypot(p.x-P.x,p.z-P.z);p.b.g.visible=d<75;if(d<75){andar(p.b,p.f);if(rendido){[-1,1].forEach((s,k)=>{J.br[k][0].set(s*.38,1.5,.02);J.br[k][1].set(s*.36,1.82,.04)});p.b.pose(J.q,J.o,J.br,J.pn)}}
   if(d<3.5&&P.v>7&&!P.pe&&p.susto<=0){p.susto=2.5;p.v=-p.v;if(Math.random()<.5)msg('😠 "Ô, doido! Olha a calçada!"',1.2);if(!(job&&job.tipo=='pm')&&P.v>14&&d<2.5)procurado(1,'Denunciaram você!')}}
  for(const m of moedas){const dx=m.position.x-P.x,dz=m.position.z-P.z;m.rotation.y+=dt*3;if(dx*dx+dz*dz<4&&!P.caido){S.grana+=10;save();const[x,z]=ponto();m.position.set(x+2,1,z+2)}}
+ if(tarefa){P.v=0;P.a=P.w=0;P.rpm=.12;P.inv-=dt;return}
  if(P.pe){P.inv-=dt;if(mini)P.v=0;else aPe(dt);trabalho(dt);return}
  if(P.caido>0){P.caido-=dt;P.v*=Math.exp(-3*dt);P.lean+=(1.45-P.lean)*dt*7;P.a*=Math.exp(-3*dt);P.y=Math.max(0,P.y-8*dt);P.rpm=0;
   if(P.caido<=0){P.caido=0;const x=perto(P.x),z=perto(P.z),m=P.marcha;Math.abs(P.x-x)<Math.abs(P.z-z)?reset(x,P.z,0):reset(P.x,z,Math.PI/2);P.marcha=S.manual?1:m}return}
@@ -833,12 +948,15 @@ reset();vtr.forEach(c=>poe(c));novasOfertas();cambio();
 const caramelo=cachorro();scene.add(caramelo.g);
 let intro=true,introT=0,cidadeAtual='',cidadeT=0;
 document.body.classList.add('abre');moedas.forEach(m=>m.visible=false);
-function fimIntro(){if(!intro)return;intro=false;document.body.classList.remove('abre');moedas.forEach(m=>m.visible=true);$('intro').hidden=true;$('start').hidden=false}
-$('pula').onclick=fimIntro;
+function fimIntro(){if(!intro)return;intro=false;document.body.classList.remove('abre');moedas.forEach(m=>m.visible=true);$('intro').hidden=true;$('play').click()}
+$('pula').onclick=()=>{modoOn=false;fimIntro()};
+$('bonline').onclick=()=>{if(window.claude||!location.protocol.startsWith('http')){$('aviso').textContent='O online só funciona abrindo o jogo pelo link do seu servidor. Aqui, toque em OFFLINE.';return}modoOn=true;fimIntro()};
+addEventListener('keydown',e=>{if(!intro)return;if(e.target.id=='nick'){if(e.key=='Enter')$('bonline').click()}else fimIntro()});
+if(window.claude)$('nick').hidden=true;
 const onde=()=>{const i=Math.floor((P.x+HALF)/CELL),j=Math.floor((P.z+HALF)/CELL);return i<6&&j>=13?'Favela do Caramelo':i>=17?'Rio de Janeiro':i<6&&j<6?'Salvador':Math.abs(i-9.5)<3.5&&Math.abs(j-9.5)<3.5?'São Paulo':j>=13?'Belo Horizonte':j<6?'Curitiba':'Recife'};
 function cenas(dt,t){
  if(intro){introT+=dt;const chega=Math.min(1,introT/2.5);caramelo.g.position.set(0,.02,4+(1-chega)*7);caramelo.g.rotation.y=Math.PI+0;caramelo.g.rotation.y=chega<1?Math.PI:0;caramelo.anima(t,chega<1);
-  cam.position.set(1.1-chega*.9,1.15,1.6+chega*.5);cam.lookAt(0,.68,5);EU.root.visible=eu.g.visible=false;if(introT>7.5)fimIntro();return}
+  cam.position.set(1.1-chega*.9,1.15,1.6+chega*.5);cam.lookAt(0,.68,5);EU.root.visible=eu.g.visible=false;return}
  // depois da abertura o caramelo passeia pela praça
  const a=t*.25,cx=22+Math.cos(a)*9,cz=22+Math.sin(a)*9;caramelo.g.position.set(cx,.13,cz);caramelo.g.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));caramelo.anima(t,true);
  if(jogando){const c=onde();if(c!==cidadeAtual){cidadeAtual=c;cidadeT=3;$('cidade').textContent='📍 '+c;$('cidade').style.opacity=1}if(cidadeT>0){cidadeT-=dt;if(cidadeT<=0)$('cidade').style.opacity=0}}}
@@ -868,7 +986,7 @@ function loop(now){
   // aproxima a câmera quando há parede atrás
   let k=1;while(k>.35&&bate(P.x-Math.sin(ca)*dist*k,P.z-Math.cos(ca)*dist*k,.3))k-=.1;
   cam.position.set(P.x-Math.sin(ca)*dist*k,Math.max(.8,(modoCam==1?4.6:2.7)+inclina+P.y*.7+(1-k)*2.5),P.z-Math.cos(ca)*dist*k);cam.lookAt(P.x,1.3+P.y*.8,P.z)}
- meuVeiculo(jogando?dt:0);cenas(dt,t);
+ controle();meuVeiculo(jogando?dt:0);cenas(dt,t);animacoes(dt,t);
  ceu();
  farol.position.set(P.x+Math.sin(P.h),1.3+P.y,P.z+Math.cos(P.h));farol.target.position.set(P.x+Math.sin(P.h)*14,0,P.z+Math.cos(P.h)*14);
  (EU.body.children.length&&(riderC.g.visible=!pm&&!P.pe&&modoCam!=2,riderP.g.visible=pm&&!P.pe&&modoCam!=2,mochila.visible=mochila.visible&&modoCam!=2));
@@ -879,7 +997,7 @@ function loop(now){
  $('combo').innerHTML=P.pts>1&&!P.caido?`GRAU x${1+Math.min(4,P.tempo/4|0)} · ${P.tempo.toFixed(1)}s<b>${P.pts|0}</b>`:'';
  $('pol').innerHTML=W.est?'★'.repeat(W.est)+'☆'.repeat(5-W.est)+`<small>${W.preso>0?'SAI DAÍ!':W.longe>0?'Despistando... '+Math.ceil(6+W.est*2-W.longe)+'s':'Saia da vista da polícia!'}</small>`:'';
  $('obj').innerHTML=pm?`👮 Suspeito a ${Math.round(Math.hypot(P.x-bandido.x,P.z-bandido.z))} m<small>${bandido.pego>0?'Abordando '+Math.min(99,bandido.pego/3*100|0)+'%':'Cole nele'}</small>`:d?`📍 ${d.n||'Cliente'} · ${Math.round(Math.hypot(P.x-d.x,P.z-d.z))} m${job&&job.fase?`<small>${job.t>0?'⏱ '+Math.ceil(job.t)+'s':'Atrasado!'} · pedido ${job.estado}%</small>`:''}`:'';
- const al=jogando&&!mini&&!P.caido&&Math.abs(P.v)<3?alvoProximo():null;$('acao').hidden=!al;if(al)$('acao').textContent=al.t;
+ const al=jogando&&!mini&&!tarefa&&!P.caido&&Math.abs(P.v)<3?alvoProximo():null;$('acao').hidden=!al;if(al)$('acao').textContent=al.t;
  if(furto&&!d)$('obj').innerHTML='🔓 Moto pega<small>Leve ao Desmanche do Beto (marrom no mapa)</small>';
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
  if(ac){somMoto();
