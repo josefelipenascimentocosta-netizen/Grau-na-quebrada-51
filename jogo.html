@@ -701,7 +701,6 @@ function menuSinuca(t){sin=null;$('smesa').hidden=true;$('smenu').hidden=false;$
 function comecaSinuca(valendo){if(valendo){if(S.grana<APOSTA)return;pagar(-APOSTA,'Aposta na sinuca')}
  const b=(x,y,c)=>({x,y,vx:0,vy:0,c,fora:false});
  const bolas=[b(100,100,'branca'),b(268,100,'v'),b(281,93,'a'),b(281,107,'v'),b(294,86,'a'),b(294,100,'preta'),b(294,114,'a'),b(307,93,'v'),b(307,107,'v'),b(320,100,'a')];
- bolas[8].c='a';bolas[7].c='v';
  sin={bolas,valendo,vez:0,rolando:false,caiu:[],limpo:false,mira:null,espera:0,fim:false};$('smenu').hidden=true;$('smesa').hidden=false;$('ssair').textContent=valendo?'Desistir (perde a aposta)':'Parar de jogar';placarSinuca('Arraste o dedo pra trás e solte');let antes=performance.now();const meu=sin;
  (function quadro(t){if(sin!==meu)return;const dt=Math.min(.05,Math.max(0,(t-antes)/1000));antes=t;passoSinuca(dt);if(sin===meu){desenhaSinuca();requestAnimationFrame(quadro)}})(antes)}
 const restam=c=>sin.bolas.filter(b=>b.c==c&&!b.fora).length;
