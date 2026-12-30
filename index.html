@@ -52,6 +52,8 @@ body.abre #emo{display:none}
 #sinuca[hidden],#sinuca [hidden]{display:none!important}#smenu,#smesa{display:flex;flex-direction:column;align-items:center;gap:8px}#sinuca p{margin:0;font-size:14px;max-width:92vw}#smenu b{font-size:22px}
 #sinuca button{border:0;border-radius:10px;padding:10px 20px;font-weight:800;font-size:15px;background:#ffd21f;color:#111}#sinuca button:disabled{opacity:.4}#ssair{background:#334155!important;color:#fff!important;font-size:13px!important;padding:7px 16px!important}
 #scv{width:min(94vw,136vh);aspect-ratio:2/1;touch-action:none;border-radius:8px}
+#samigos{font-size:13px;display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow:auto}.samigo{display:flex;gap:8px;align-items:center;justify-content:center}.samigo button{padding:7px 12px!important;font-size:13px!important}
+#sconv{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:61;background:#0b1220f5;color:#fff;border:2px solid #ffd21f;border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:center;font-size:13px;max-width:92vw}#sconv[hidden]{display:none}#sconv button{border:0;border-radius:8px;padding:8px 12px;font-weight:800;background:#ffd21f}
 #mini{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,90vw);background:#0b1220f5;border:2px solid #ffd21f;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center;z-index:4}
 #trilho{position:relative;height:24px;background:#333;border-radius:8px;overflow:hidden}
 #alvo,#ponta{position:absolute;top:0;bottom:0}#alvo{background:#2bb34a}#ponta{width:5px;background:#fff}
@@ -113,8 +115,9 @@ body.editando .edit{outline:2px dashed #ffd21f;display:block!important;pointer-e
 <button class="btn" id="rec">🔄<br><span id="bala"></span></button>
 <div id="tarefa" hidden><b id="tn"></b><div><i id="tb"></i></div></div>
 <div id="editor" hidden><b>Arraste os botões</b><div><button id="menor">➖</button><button id="maior">➕</button><button id="padrao">Padrão</button><button id="salvar">✅ Salvar</button></div></div>
-<div id="sinuca" hidden><div id="smenu"><b>🎱 BAR DA SINUCA</b><p id="stxt"></p><button id="slivre">Jogar sem apostar</button><button id="saposta">Apostar R$ 200 · ganhe R$ 5.000</button></div>
+<div id="sinuca" hidden><div id="smenu"><b>🎱 BAR DA SINUCA</b><p id="stxt"></p><button id="slivre">Jogar sem apostar</button><button id="saposta">Apostar R$ 200 · ganhe R$ 5.000</button><div id="samigos"></div></div>
 <div id="smesa" hidden><p id="splacar"></p><canvas id="scv" width="800" height="400"></canvas></div><button id="ssair">Sair do bar</button></div>
+<div id="sconv" hidden><span id="sctxt"></span><button id="saceita">Aceitar</button><button id="srecusa">Agora não</button></div>
 <div id="mini" hidden><b id="mt"></b><div id="trilho"><div id="alvo"></div><div id="ponta"></div></div><div id="mi"></div><button id="agora">AGORA!</button><button id="desiste">Desistir</button></div>
 <button class="btn" id="l">◀</button><button class="btn" id="r">▶</button>
 <button class="btn" id="emb">EMBREA-<br>GEM</button><button class="btn" id="mdn" hidden>▼</button><button class="btn" id="mup" hidden>▲</button>
@@ -695,20 +698,57 @@ function missoes(dt){const M=S.mis;
 /* ---------- sinuca do bar ---------- */
 const APOSTA=200,PREMIO=5000,SR=7,BOCAS=[[12,12],[200,9],[388,12],[12,188],[200,191],[388,188]];
 let sin=null;
-function fechaSinuca(){sin=null;$('sinuca').hidden=true}
-function abreSinuca(){soltar();P.v=0;mini={sin:true,pos:0,dir:1,vel:0,ini:0,larg:0};$('sinuca').hidden=false;menuSinuca('Regras: derrube suas 4 bolas vermelhas e depois a preta.')}
-function menuSinuca(t){sin=null;$('smesa').hidden=true;$('smenu').hidden=false;$('stxt').innerHTML=t;$('saposta').disabled=S.grana<APOSTA;$('ssair').textContent='Sair do bar'}
-function comecaSinuca(valendo){if(valendo){if(S.grana<APOSTA)return;pagar(-APOSTA,'Aposta na sinuca')}
+function fechaSinuca(){
+ if(sin&&sin.on&&!sin.fim)envSin(sin.on.op,'sai');
+ if(pedido){envSin(pedido.id,'cancela');pedido=null}
+ sin=null;$('sinuca').hidden=true}
+/* sinuca contra um amigo do online */
+let pedido=null,chamada=null;
+const envSin=(para,a,extra)=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify({t:'sin',para,a,...extra}))};
+const nomeDe=id=>{const o=outros.get(id);return o?o.e.n:'Amigo'};
+const semTag=t=>String(t).replace(/[<>&"'`]/g,'');
+function listaAmigos(){const d=$('samigos');d.textContent='';const ids=[...outros.keys()];
+ if(!ids.length){d.textContent='Pra jogar contra um amigo, entre no ONLINE com ele.';return}
+ for(const id of ids){const l=document.createElement('div');l.className='samigo';const n=document.createElement('span');n.textContent='⚔️ '+nomeDe(id);l.appendChild(n);
+  for(const[rot,v]of[['Desafiar',false],['Apostado',true]]){const b=document.createElement('button');b.textContent=rot;b.disabled=v&&S.grana<APOSTA;
+   b.onclick=()=>{if(pedido)envSin(pedido.id,'cancela');pedido={id,v};envSin(id,'convite',{v});$('stxt').textContent='Convite enviado pra '+nomeDe(id)+'. Esperando aceitar...'};l.appendChild(b)}
+  d.appendChild(l)}}
+function escondeChamada(){chamada=null;$('sconv').hidden=true}
+function aceitaSin(){const c=chamada;if(!c)return;if(c.v&&S.grana<APOSTA){envSin(c.de,'nao');escondeChamada();msg('Você não tem R$ '+APOSTA+' pra apostar',2.5);return}
+ if(mini&&!mini.sin||tarefa||P.caido>0){msg('Termine o que está fazendo primeiro',2);return}
+ escondeChamada();abreSinuca();envSin(c.de,'aceita',{v:c.v});comecaSinuca(c.v,{op:c.de,lado:1,nome:nomeDe(c.de)})}
+function recebeSin(m){const de=m.de,meu=sin&&sin.on&&sin.on.op==de;
+ if(m.a=='convite'){if(mini&&!mini.sin||sin||pedido||chamada||tarefa||W.est||!jogando){envSin(de,'nao');return}
+  chamada={de,v:!!m.v};$('sctxt').textContent=nomeDe(de)+(m.v?` te chamou pra sinuca APOSTADA (entra R$ ${APOSTA}, ganha R$ ${PREMIO})`:' te chamou pra sinuca');$('sconv').hidden=false;const c=chamada;setTimeout(()=>{if(chamada===c){envSin(de,'nao');escondeChamada()}},20000)}
+ else if(m.a=='aceita'){if(pedido&&pedido.id==de&&!$('sinuca').hidden){const v=pedido.v;pedido=null;comecaSinuca(v,{op:de,lado:0,nome:nomeDe(de)})}else envSin(de,'cancela')}
+ else if(m.a=='nao'){if(pedido&&pedido.id==de){pedido=null;$('stxt').textContent=nomeDe(de)+' não pode jogar agora.'}}
+ else if(m.a=='cancela'){if(chamada&&chamada.de==de)escondeChamada();if(meu){devolve();menuSinuca('O convite foi cancelado.')}}
+ else if(m.a=='sai'){if(meu&&!sin.fim){$('splacar').textContent='';acabaSinuca(sin.on.lado,semTag(sin.on.nome)+' desistiu. ')}}
+ else if(meu&&Array.isArray(m.d)){if(m.a=='t')sin.tac[m.n]=m.d;else if(m.a=='e')sin.est[m.n]=m.d;processa()}}
+function devolve(){if(sin&&sin.valendo){S.grana+=APOSTA;save()}}
+function processa(){if(!sin||!sin.on||sin.rolando||sin.fim)return;
+ if(sin.pend){const d=sin.est[sin.n];if(!d)return;sin.pend=false;
+  sin.bolas.forEach((b,i)=>{b.x=d[i*3];b.y=d[i*3+1];b.fora=!!d[i*3+2];b.vx=b.vy=0});const k=sin.bolas.length*3,venc=d[k+1];sin.vez=d[k];
+  if(venc>=0)return acabaSinuca(venc);vezDe(d[k+2])}
+ const t=sin.tac[sin.n+1];if(t&&sin.vez!=sin.on.lado){sin.n++;sin.pend=true;taca(t[0],t[1],t[2])}}
+function mandaMesa(venc,falta){if(!sin.on)return;const d=[];for(const b of sin.bolas)d.push(+b.x.toFixed(2),+b.y.toFixed(2),b.fora?1:0);d.push(sin.vez,venc,falta?1:0);envSin(sin.on.op,'e',{n:sin.n,d})}
+function vezDe(falta){placarSinuca((falta?'A branca caiu! ':'')+(sin.vez!=meuLado()?'Vez do '+adv():restam(cor(meuLado()))?'Sua vez':'Sua vez: mate a preta!'))}
+setInterval(()=>{if(chamada&&!outros.has(chamada.de))escondeChamada();if(pedido&&!outros.has(pedido.id))pedido=null;
+ if(sin&&sin.on&&!sin.fim&&!outros.has(sin.on.op)){devolve();menuSinuca('O amigo saiu do jogo. A aposta voltou.')}},1000);
+function abreSinuca(){soltar();P.v=0;mini={sin:true,pos:0,dir:1,vel:0,ini:0,larg:0};$('sinuca').hidden=false;menuSinuca('Derrube suas 4 bolas e depois a preta.')}
+function menuSinuca(t){sin=null;$('smesa').hidden=true;$('smenu').hidden=false;$('stxt').innerHTML=t;$('saposta').disabled=S.grana<APOSTA;$('ssair').textContent='Sair do bar';listaAmigos()}
+function comecaSinuca(valendo,on){if(valendo){if(S.grana<APOSTA)return;pagar(-APOSTA,'Aposta na sinuca')}
  const b=(x,y,c)=>({x,y,vx:0,vy:0,c,fora:false});
  const bolas=[b(100,100,'branca'),b(268,100,'v'),b(281,93,'a'),b(281,107,'v'),b(294,86,'a'),b(294,100,'preta'),b(294,114,'a'),b(307,93,'v'),b(307,107,'v'),b(320,100,'a')];
- sin={bolas,valendo,vez:0,rolando:false,caiu:[],limpo:false,mira:null,espera:0,fim:false};$('smenu').hidden=true;$('smesa').hidden=false;$('ssair').textContent=valendo?'Desistir (perde a aposta)':'Parar de jogar';placarSinuca('Arraste o dedo pra trás e solte');let antes=performance.now();const meu=sin;
+ sin={bolas,valendo,on:on||null,n:0,pend:false,tac:{},est:{},vez:0,rolando:false,caiu:[],limpo:false,mira:null,espera:0,fim:false};$('smenu').hidden=true;$('smesa').hidden=false;$('ssair').textContent=valendo?'Desistir (perde a aposta)':'Parar de jogar';placarSinuca(meuLado()?'Vez do '+adv():'Arraste o dedo pra trás e solte');let antes=performance.now();const meu=sin;
  (function quadro(t){if(sin!==meu)return;const dt=Math.min(.05,Math.max(0,(t-antes)/1000));antes=t;passoSinuca(dt);if(sin===meu){desenhaSinuca();requestAnimationFrame(quadro)}})(antes)}
 const restam=c=>sin.bolas.filter(b=>b.c==c&&!b.fora).length;
-function placarSinuca(t){$('splacar').textContent=`Você 🔴 ${restam('v')} · Zé 🟡 ${restam('a')}${sin.valendo?' · valendo R$ '+PREMIO:''} — ${t}`}
-function taca(dx,dy,forca){const w=sin.bolas[0],l=Math.hypot(dx,dy)||1,v=80+forca*560;sin.limpo=restam(sin.vez?'a':'v')==0;w.vx=dx/l*v;w.vy=dy/l*v;sin.rolando=true;sin.caiu=[];estampido(.12+forca*.15)}
+const meuLado=()=>sin.on?sin.on.lado:0,cor=l=>l?'a':'v',bol=l=>l?'🟡':'🔴',adv=()=>sin.on?sin.on.nome:'Zé';
+function placarSinuca(t){$('splacar').textContent=`Você ${bol(meuLado())} ${restam(cor(meuLado()))} · ${adv()} ${bol(1-meuLado())} ${restam(cor(1-meuLado()))}${sin.valendo?' · valendo R$ '+PREMIO:''} — ${t}`}
+function taca(dx,dy,forca){if(sin.on&&sin.vez==sin.on.lado)envSin(sin.on.op,'t',{n:++sin.n,d:[dx,dy,forca]});const w=sin.bolas[0],l=Math.hypot(dx,dy)||1,v=80+forca*560;sin.limpo=restam(sin.vez?'a':'v')==0;w.vx=dx/l*v;w.vy=dy/l*v;sin.rolando=true;sin.caiu=[];estampido(.12+forca*.15)}
 function passoSinuca(dt){
  if(sin.fim)return;
- if(!sin.rolando){if(sin.vez==1&&(sin.espera-=dt)<=0){const j=jogadaZe(1);taca(j.dx,j.dy,j.f)}return}
+ if(!sin.rolando){if(sin.on){processa();return}if(sin.vez==1&&(sin.espera-=dt)<=0){const j=jogadaZe(1);taca(j.dx,j.dy,j.f)}return}
  const n=8,h=dt/n;
  for(let s=0;s<n;s++){const vivas=sin.bolas.filter(b=>!b.fora);
   for(const b of vivas){b.x+=b.vx*h;b.y+=b.vy*h;const v=Math.hypot(b.vx,b.vy);if(v){const nv=Math.max(0,v-(55+v*.55)*h);b.vx*=nv/v;b.vy*=nv/v}
@@ -719,13 +759,13 @@ function passoSinuca(dt){
    const nx=dx/d,ny=dy/d,p=(SR*2-d)/2;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;const r=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(r>0){const j=r*.97;a.vx-=j*nx;a.vy-=j*ny;b.vx+=j*nx;b.vy+=j*ny}}}
  if(sin.bolas.every(b=>b.fora||Math.hypot(b.vx,b.vy)<1))fimTacada()}
 function fimTacada(){
- sin.rolando=false;for(const b of sin.bolas)b.vx=b.vy=0;const w=sin.bolas[0],eu_=sin.vez,cor=eu_?'a':'v',falta=w.fora;
- if(sin.caiu.some(b=>b.c=='preta'))return acabaSinuca(sin.limpo&&!falta?eu_:1-eu_);
+ sin.rolando=false;for(const b of sin.bolas)b.vx=b.vy=0;if(sin.pend)return processa();const w=sin.bolas[0],eu_=sin.vez,cor=eu_?'a':'v',falta=w.fora;
+ if(sin.caiu.some(b=>b.c=='preta')){const venc=sin.limpo&&!falta?eu_:1-eu_;mandaMesa(venc,falta);return acabaSinuca(venc)}
  if(falta){w.fora=false;w.x=100;w.y=100;for(let k=0;k<20&&sin.bolas.some(b=>b!==w&&!b.fora&&Math.hypot(b.x-w.x,b.y-w.y)<SR*2);k++)w.y=20+Math.random()*160}
  const segue=!falta&&sin.caiu.some(b=>b.c==cor);if(!segue)sin.vez=1-eu_;sin.espera=1;
- placarSinuca((falta?'A branca caiu! ':'')+(sin.vez?'Vez do Zé':restam('v')?'Sua vez':'Sua vez: mate a preta!'))}
-function acabaSinuca(venceu){sin.fim=true;const valendo=sin.valendo,ganhei=venceu==0;if(ganhei&&valendo)pagar(PREMIO,'Sinuca valendo');save();
- menuSinuca(ganhei?(valendo?`🏆 Você ganhou <b>R$ ${PREMIO}</b>!`:'🏆 Você ganhou!'):(valendo?'O Zé ganhou. Você perdeu a aposta.':'O Zé ganhou. Bora de novo?'))}
+ mandaMesa(-1,falta);vezDe(falta)}
+function acabaSinuca(venceu,antes=''){sin.fim=true;const valendo=sin.valendo,ganhei=venceu==meuLado(),nome=semTag(adv());if(ganhei&&valendo)pagar(PREMIO,'Sinuca valendo');save();
+ menuSinuca(antes+(ganhei?(valendo?`🏆 Você ganhou <b>R$ ${PREMIO}</b>!`:'🏆 Você ganhou!'):(valendo?nome+' ganhou. Você perdeu a aposta.':nome+' ganhou. Bora de novo?')))}
 function jogadaZe(vez){
  const w=sin.bolas[0],cor=vez?'a':'v',alvos=sin.bolas.filter(b=>!b.fora&&b.c==(restam(cor)?cor:'preta'));
  const livreS=(x0,y0,x1,y1,fora)=>sin.bolas.every(b=>{if(b.fora||fora.includes(b))return true;const dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((b.x-x0)*dx+(b.y-y0)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(b.x-x0-dx*t,b.y-y0-dy*t)>=SR*1.9});
@@ -739,17 +779,18 @@ function desenhaSinuca(){
  const c=$('scv').getContext('2d');c.setTransform(2,0,0,2,0,0);c.fillStyle='#6b3f1d';c.fillRect(0,0,400,200);c.fillStyle='#13794a';c.fillRect(10,10,380,180);
  c.fillStyle='#050505';for(const[x,y]of BOCAS){c.beginPath();c.arc(x,y,11,0,7);c.fill()}
  for(const b of sin.bolas){if(b.fora)continue;c.fillStyle={branca:'#fff',v:'#d81f1f',a:'#f2c200',preta:'#111'}[b.c];c.beginPath();c.arc(b.x,b.y,SR,0,7);c.fill();c.fillStyle='#ffffff66';c.beginPath();c.arc(b.x-2,b.y-2.5,2,0,7);c.fill()}
- const m=sin.mira,w=sin.bolas[0];if(m&&!sin.rolando&&!sin.vez){const l=Math.hypot(m.dx,m.dy)||1,ux=m.dx/l,uy=m.dy/l,rec=10+m.f*30;
+ const m=sin.mira,w=sin.bolas[0];if(m&&!sin.rolando&&sin.vez==meuLado()){const l=Math.hypot(m.dx,m.dy)||1,ux=m.dx/l,uy=m.dy/l,rec=10+m.f*30;
   c.strokeStyle='#ffffffaa';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(w.x+ux*SR,w.y+uy*SR);c.lineTo(w.x+ux*110,w.y+uy*110);c.stroke();c.setLineDash([]);
   c.strokeStyle='#d9a566';c.lineWidth=4;c.beginPath();c.moveTo(w.x-ux*rec,w.y-uy*rec);c.lineTo(w.x-ux*(rec+90),w.y-uy*(rec+90));c.stroke();
   c.fillStyle='#fff';c.fillRect(14,193,372*m.f,5)}}
 {const cv=$('scv');let de=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*200/r.height]};
- cv.onpointerdown=e=>{e.preventDefault();if(!sin||sin.rolando||sin.vez)return;de=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}};
+ cv.onpointerdown=e=>{e.preventDefault();if(!sin||sin.rolando||sin.fim||sin.vez!=meuLado())return;de=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}};
  cv.onpointermove=e=>{if(!de||!sin)return;const[x,y]=pt(e),dx=de[0]-x,dy=de[1]-y;sin.mira={dx,dy,f:Math.min(1,Math.hypot(dx,dy)/110)}};
- cv.onpointerup=()=>{if(sin&&de&&sin.mira&&sin.mira.f>.08&&!sin.rolando&&!sin.vez)taca(sin.mira.dx,sin.mira.dy,sin.mira.f);de=null;if(sin)sin.mira=null};
+ cv.onpointerup=()=>{if(sin&&de&&sin.mira&&sin.mira.f>.08&&!sin.rolando&&sin.vez==meuLado())taca(sin.mira.dx,sin.mira.dy,sin.mira.f);de=null;if(sin)sin.mira=null};
  cv.onpointercancel=()=>{de=null;if(sin)sin.mira=null};
  $('slivre').onclick=()=>comecaSinuca(false);$('saposta').onclick=()=>comecaSinuca(true);
- $('ssair').onclick=()=>{if(sin&&!sin.fim)menuSinuca(sin.valendo?'Você desistiu e perdeu a aposta.':'Partida encerrada.');else fechaMini()}}
+ $('saceita').onclick=aceitaSin;$('srecusa').onclick=()=>{if(chamada)envSin(chamada.de,'nao');escondeChamada()};
+ $('ssair').onclick=()=>{if(sin&&!sin.fim&&sin.on)envSin(sin.on.op,'sai');if(sin&&!sin.fim)menuSinuca(sin.valendo?'Você desistiu e perdeu a aposta.':'Partida encerrada.');else fechaMini()}}
 /* ---------- entrada ---------- */
 let jogando=false,msgT=0;
 function msg(t,s=1.8){$('msg').innerHTML=t;msgT=s;$('msg').style.opacity=1}
@@ -1136,6 +1177,7 @@ function criaSala(){
  const manda=(j,o)=>{if(j===eu)entrega(o);else if(j.c.open)j.c.send(JSON.stringify(o))};
  const trata=(j,d)=>{let m;try{m=JSON.parse(d)}catch(e){return}if(!m)return;
   if(m.t=='eu')j.estado=limpa(m);
+  else if(m.t=='sin'){const a=js.get(m.para);if(!a||a===j||!['convite','aceita','nao','cancela','t','e','sai'].includes(m.a))return;const o={t:'sin',de:j.id,a:m.a,v:!!m.v,n:m.n|0};if(Array.isArray(m.d))o.d=m.d.slice(0,40).map(v=>num(v,1000));manda(a,o)}
   else if(m.t=='tiro'){const a=js.get(m.alvo);if(!a||!a.estado||!j.estado||Date.now()-j.tiro<130||Math.hypot(a.estado.x-j.estado.x,a.estado.z-j.estado.z)>70)return;j.tiro=Date.now();manda(a,{t:'levou',de:j.id,dano:[1,2,1,3,2][m.arma]||1})}};
  const p=peer=new Peer('grauq-'+meuCod);ouve(p);
  p.on('open',()=>{w.readyState=1;try{localStorage.setItem('grau-sala',meuCod)}catch(e){}entrega({t:'oi',id:1});msg('Sala aberta!<br><small>Toque no 🟢 pra chamar os amigos</small>',4)});
@@ -1176,7 +1218,8 @@ function conecta(){
   if(m.t=='cheio')msg('Servidor cheio',3);
   if(m.t=='todos'){const vistos=new Set();for(const e of m.lista){vistos.add(e.id);let o=outros.get(e.id);if(o&&(o.m!=e.m||o.n!=e.n||o.k!=e.k||o.r!=String(e.r)||o.fac!=e.f+e.fc)){tiraOutro(o);o=null}if(!o){o=novoOutro(e);outros.set(e.id,o)}o.e=e;o.cor.color.set(e.c)}
    for(const[id,o]of outros)if(!vistos.has(id)){tiraOutro(o);outros.delete(id)}}
-  if(m.t=='levou'&&P.caido<=0&&jogando){P.vida-=8*(m.dano||1);P.semDano=0;$('dano').style.opacity=.7;setTimeout(()=>$('dano').style.opacity=0,150);const o=outros.get(m.de);if(o)risco(V(o.x,1.4,o.z),V(P.x,1.2,P.z));estampido(.15);if(P.vida<=0){msg('Outro jogador te derrubou',2.5);derrubado()}}};
+  if(m.t=='sin')recebeSin(m);
+  if(m.t=='levou'&&P.caido<=0&&jogando&&!(mini&&mini.sin)){P.vida-=8*(m.dano||1);P.semDano=0;$('dano').style.opacity=.7;setTimeout(()=>$('dano').style.opacity=0,150);const o=outros.get(m.de);if(o)risco(V(o.x,1.4,o.z),V(P.x,1.2,P.z));estampido(.15);if(P.vida<=0){msg('Outro jogador te derrubou',2.5);derrubado()}}};
  ws.onclose=()=>{for(const o of outros.values())tiraOutro(o);outros.clear();if(!$('start').hidden)return;msg('Conexão perdida. Tentando de novo...',2);setTimeout(conecta,3000)}}
 setInterval(()=>{if(!ws||ws.readyState!=1||!$('start').hidden)return;
  ws.send(JSON.stringify({t:'eu',n:$('nick').value.trim()||('Piloto '+meuId),x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),h:+P.h.toFixed(2),a:+P.a.toFixed(2),l:+P.lean.toFixed(2),m:mi(),k:carro(),c:furto?furto.c:S.cor,pe:!!P.pe,g:typeof garupa=='number'?garupa:0,r:meuVisual(),f:S.fac?S.fac.n:'',fc:S.fac?S.fac.cor:'',em:emote?emote.n:0}))},80);
