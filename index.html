@@ -48,6 +48,10 @@ body.abre #emo{display:none}
 #trk{right:calc(108px + env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:10px}
 #camb{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(128px + env(safe-area-inset-top));background:#000a;padding:8px 10px;border-radius:10px;font-size:12px}
 #re{left:calc(12px + env(safe-area-inset-left));bottom:calc(180px + env(safe-area-inset-bottom));width:60px;height:60px;background:#444c;font-size:16px}
+#sinuca{position:fixed;inset:0;z-index:60;background:#0b1220f2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+#sinuca[hidden],#sinuca [hidden]{display:none!important}#smenu,#smesa{display:flex;flex-direction:column;align-items:center;gap:8px}#sinuca p{margin:0;font-size:14px;max-width:92vw}#smenu b{font-size:22px}
+#sinuca button{border:0;border-radius:10px;padding:10px 20px;font-weight:800;font-size:15px;background:#ffd21f;color:#111}#sinuca button:disabled{opacity:.4}#ssair{background:#334155!important;color:#fff!important;font-size:13px!important;padding:7px 16px!important}
+#scv{width:min(94vw,136vh);aspect-ratio:2/1;touch-action:none;border-radius:8px}
 #mini{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,90vw);background:#0b1220f5;border:2px solid #ffd21f;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center;z-index:4}
 #trilho{position:relative;height:24px;background:#333;border-radius:8px;overflow:hidden}
 #alvo,#ponta{position:absolute;top:0;bottom:0}#alvo{background:#2bb34a}#ponta{width:5px;background:#fff}
@@ -109,6 +113,8 @@ body.editando .edit{outline:2px dashed #ffd21f;display:block!important;pointer-e
 <button class="btn" id="rec">🔄<br><span id="bala"></span></button>
 <div id="tarefa" hidden><b id="tn"></b><div><i id="tb"></i></div></div>
 <div id="editor" hidden><b>Arraste os botões</b><div><button id="menor">➖</button><button id="maior">➕</button><button id="padrao">Padrão</button><button id="salvar">✅ Salvar</button></div></div>
+<div id="sinuca" hidden><div id="smenu"><b>🎱 BAR DA SINUCA</b><p id="stxt"></p><button id="slivre">Jogar sem apostar</button><button id="saposta">Apostar R$ 200 · ganhe R$ 5.000</button></div>
+<div id="smesa" hidden><p id="splacar"></p><canvas id="scv" width="800" height="400"></canvas></div><button id="ssair">Sair do bar</button></div>
 <div id="mini" hidden><b id="mt"></b><div id="trilho"><div id="alvo"></div><div id="ponta"></div></div><div id="mi"></div><button id="agora">AGORA!</button><button id="desiste">Desistir</button></div>
 <button class="btn" id="l">◀</button><button class="btn" id="r">▶</button>
 <button class="btn" id="emb">EMBREA-<br>GEM</button><button class="btn" id="mdn" hidden>▼</button><button class="btn" id="mup" hidden>▲</button>
@@ -265,7 +271,7 @@ function predio(x,z,w,d,h,c,vidro){
   for(let y=3.4;y<h-.8;y+=2.9)for(let q=-d/2+1.7;q<=d/2-1.5;q+=2.6)janela(x+f*(w/2+.04),y,z+q,.08,1.3,1.2);
   if(h<9&&rnd()<.5)box(x+f*(w/2+.6),2.75,z,1.2,.12,3,pick(PAREDE))}
  solido(x-w/2,x+w/2,z-d/2,z+d/2)}
-const LOCAIS={roupa:{x:-48.5,z:22,n:'Loja de roupas',i:'8,10',c:'#e9d6f2',p:'MODA DA QUEBRADA',cor:'#7a1fa2'},barbearia:{x:48.5,z:-22,n:'Barbearia',i:'11,9',c:'#d7ecef',p:'BARBEARIA DO ZÓIO',cor:'#0b6b75'},concessionaria:{x:48.5,z:22,n:'Concessionária',i:'11,10',c:'#dfe6ee',p:'QUEBRADA MOTOS',cor:'#c4151c'},oficina:{x:-4.5,z:22,n:'Oficina do Zé',i:'9,10',c:'#2c3440',p:'OFICINA DO ZÉ',cor:'#ffd21f'},
+const LOCAIS={bar:{x:-48.5,z:-22,n:'Bar da Sinuca',i:'8,9',c:'#2f8f5b',p:'BAR DA SINUCA',cor:'#14532d'},roupa:{x:-48.5,z:22,n:'Loja de roupas',i:'8,10',c:'#e9d6f2',p:'MODA DA QUEBRADA',cor:'#7a1fa2'},barbearia:{x:48.5,z:-22,n:'Barbearia',i:'11,9',c:'#d7ecef',p:'BARBEARIA DO ZÓIO',cor:'#0b6b75'},concessionaria:{x:48.5,z:22,n:'Concessionária',i:'11,10',c:'#dfe6ee',p:'QUEBRADA MOTOS',cor:'#c4151c'},oficina:{x:-4.5,z:22,n:'Oficina do Zé',i:'9,10',c:'#2c3440',p:'OFICINA DO ZÉ',cor:'#ffd21f'},
  delegacia:{x:4.5,z:-22,n:'Delegacia',i:'10,9',c:'#c9d2dc',p:'DELEGACIA',cor:'#1c3f7c'},
  lanche:{x:-4.5,z:-22,n:'Lanchonete',i:'9,9',c:'#b02a22',p:'LANCHES DA TIA',cor:'#8c1d18'},
  desmanche:{x:127.5,z:66,n:'Desmanche',i:'12,11',c:'#4a3b30',p:'DESMANCHE DO BETO',cor:'#333333'},
@@ -686,6 +692,65 @@ function missoes(dt){const M=S.mis;
  LUGARES.forEach(([x,z,r],i)=>{if(Math.hypot(P.x-x,P.z-z)<r&&!(M.lug||[]).includes(i)){M.lug=[...(M.lug||[]),i];msg(`🗺️ Lugar visitado ${M.lug.length}/4`,1.6);save()}});
  for(const[k,t,meta,moto]of MISSOES){if((M.pago||[]).includes(k)||feito(k)<meta)continue;M.pago=[...(M.pago||[]),k];const nome=MOTOS[moto].n;
   if(S.tem.includes(moto))pagar(MOTOS[moto].p,'Prêmio de missão');else S.tem.push(moto);save();msg(`🏆 MISSÃO COMPLETA!<br><small>Você ganhou a ${nome}. Pegue na concessionária.</small>`,4.5)}}
+/* ---------- sinuca do bar ---------- */
+const APOSTA=200,PREMIO=5000,SR=7,BOCAS=[[12,12],[200,9],[388,12],[12,188],[200,191],[388,188]];
+let sin=null;
+function fechaSinuca(){sin=null;$('sinuca').hidden=true}
+function abreSinuca(){soltar();P.v=0;mini={sin:true,pos:0,dir:1,vel:0,ini:0,larg:0};$('sinuca').hidden=false;menuSinuca('Regras: derrube suas 4 bolas vermelhas e depois a preta.')}
+function menuSinuca(t){sin=null;$('smesa').hidden=true;$('smenu').hidden=false;$('stxt').innerHTML=t;$('saposta').disabled=S.grana<APOSTA;$('ssair').textContent='Sair do bar'}
+function comecaSinuca(valendo){if(valendo){if(S.grana<APOSTA)return;pagar(-APOSTA,'Aposta na sinuca')}
+ const b=(x,y,c)=>({x,y,vx:0,vy:0,c,fora:false});
+ const bolas=[b(100,100,'branca'),b(268,100,'v'),b(281,93,'a'),b(281,107,'v'),b(294,86,'a'),b(294,100,'preta'),b(294,114,'a'),b(307,93,'v'),b(307,107,'v'),b(320,100,'a')];
+ bolas[8].c='a';bolas[7].c='v';
+ sin={bolas,valendo,vez:0,rolando:false,caiu:[],limpo:false,mira:null,espera:0,fim:false};$('smenu').hidden=true;$('smesa').hidden=false;$('ssair').textContent=valendo?'Desistir (perde a aposta)':'Parar de jogar';placarSinuca('Arraste o dedo pra trás e solte');let antes=performance.now();const meu=sin;
+ (function quadro(t){if(sin!==meu)return;const dt=Math.min(.05,Math.max(0,(t-antes)/1000));antes=t;passoSinuca(dt);if(sin===meu){desenhaSinuca();requestAnimationFrame(quadro)}})(antes)}
+const restam=c=>sin.bolas.filter(b=>b.c==c&&!b.fora).length;
+function placarSinuca(t){$('splacar').textContent=`Você 🔴 ${restam('v')} · Zé 🟡 ${restam('a')}${sin.valendo?' · valendo R$ '+PREMIO:''} — ${t}`}
+function taca(dx,dy,forca){const w=sin.bolas[0],l=Math.hypot(dx,dy)||1,v=80+forca*560;sin.limpo=restam(sin.vez?'a':'v')==0;w.vx=dx/l*v;w.vy=dy/l*v;sin.rolando=true;sin.caiu=[];estampido(.12+forca*.15)}
+function passoSinuca(dt){
+ if(sin.fim)return;
+ if(!sin.rolando){if(sin.vez==1&&(sin.espera-=dt)<=0){const j=jogadaZe(1);taca(j.dx,j.dy,j.f)}return}
+ const n=8,h=dt/n;
+ for(let s=0;s<n;s++){const vivas=sin.bolas.filter(b=>!b.fora);
+  for(const b of vivas){b.x+=b.vx*h;b.y+=b.vy*h;const v=Math.hypot(b.vx,b.vy);if(v){const nv=Math.max(0,v-(55+v*.55)*h);b.vx*=nv/v;b.vy*=nv/v}
+   if(BOCAS.some(([x,y])=>Math.hypot(b.x-x,b.y-y)<13)){b.fora=true;b.vx=b.vy=0;sin.caiu.push(b);continue}
+   if(b.x<10+SR){b.x=10+SR;b.vx=Math.abs(b.vx)*.82}if(b.x>390-SR){b.x=390-SR;b.vx=-Math.abs(b.vx)*.82}
+   if(b.y<10+SR){b.y=10+SR;b.vy=Math.abs(b.vy)*.82}if(b.y>190-SR){b.y=190-SR;b.vy=-Math.abs(b.vy)*.82}}
+  for(let i=0;i<vivas.length;i++)for(let k=i+1;k<vivas.length;k++){const a=vivas[i],b=vivas[k];if(a.fora||b.fora)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(!d||d>=SR*2)continue;
+   const nx=dx/d,ny=dy/d,p=(SR*2-d)/2;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;const r=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(r>0){const j=r*.97;a.vx-=j*nx;a.vy-=j*ny;b.vx+=j*nx;b.vy+=j*ny}}}
+ if(sin.bolas.every(b=>b.fora||Math.hypot(b.vx,b.vy)<1))fimTacada()}
+function fimTacada(){
+ sin.rolando=false;for(const b of sin.bolas)b.vx=b.vy=0;const w=sin.bolas[0],eu_=sin.vez,cor=eu_?'a':'v',falta=w.fora;
+ if(sin.caiu.some(b=>b.c=='preta'))return acabaSinuca(sin.limpo&&!falta?eu_:1-eu_);
+ if(falta){w.fora=false;w.x=100;w.y=100;for(let k=0;k<20&&sin.bolas.some(b=>b!==w&&!b.fora&&Math.hypot(b.x-w.x,b.y-w.y)<SR*2);k++)w.y=20+Math.random()*160}
+ const segue=!falta&&sin.caiu.some(b=>b.c==cor);if(!segue)sin.vez=1-eu_;sin.espera=1;
+ placarSinuca((falta?'A branca caiu! ':'')+(sin.vez?'Vez do Zé':restam('v')?'Sua vez':'Sua vez: mate a preta!'))}
+function acabaSinuca(venceu){sin.fim=true;const valendo=sin.valendo,ganhei=venceu==0;if(ganhei&&valendo)pagar(PREMIO,'Sinuca valendo');save();
+ menuSinuca(ganhei?(valendo?`🏆 Você ganhou <b>R$ ${PREMIO}</b>!`:'🏆 Você ganhou!'):(valendo?'O Zé ganhou. Você perdeu a aposta.':'O Zé ganhou. Bora de novo?'))}
+function jogadaZe(vez){
+ const w=sin.bolas[0],cor=vez?'a':'v',alvos=sin.bolas.filter(b=>!b.fora&&b.c==(restam(cor)?cor:'preta'));
+ const livreS=(x0,y0,x1,y1,fora)=>sin.bolas.every(b=>{if(b.fora||fora.includes(b))return true;const dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((b.x-x0)*dx+(b.y-y0)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(b.x-x0-dx*t,b.y-y0-dy*t)>=SR*1.9});
+ let melhor=null;
+ for(const b of alvos)for(const[px,py]of BOCAS){const d2=Math.hypot(px-b.x,py-b.y),ux=(px-b.x)/d2,uy=(py-b.y)/d2,gx=b.x-ux*SR*2,gy=b.y-uy*SR*2,d1=Math.hypot(gx-w.x,gy-w.y)||1,corte=((gx-w.x)*ux+(gy-w.y)*uy)/d1;
+  if(corte<.3||!livreS(w.x,w.y,gx,gy,[w,b])||!livreS(b.x,b.y,px,py,[w,b]))continue;const nota=corte*corte*400/(d1+d2+80);
+  if(!melhor||nota>melhor.nota)melhor={nota,dx:gx-w.x,dy:gy-w.y,f:Math.min(1,.22+(d1+d2/corte)/900)}}
+ if(!melhor){const b=alvos[0]||sin.bolas[1];melhor={dx:b.x-w.x,dy:b.y-w.y,f:.55}}
+ const a=Math.atan2(melhor.dy,melhor.dx)+(Math.random()-.5)*.09;return{dx:Math.cos(a),dy:Math.sin(a),f:melhor.f}}
+function desenhaSinuca(){
+ const c=$('scv').getContext('2d');c.setTransform(2,0,0,2,0,0);c.fillStyle='#6b3f1d';c.fillRect(0,0,400,200);c.fillStyle='#13794a';c.fillRect(10,10,380,180);
+ c.fillStyle='#050505';for(const[x,y]of BOCAS){c.beginPath();c.arc(x,y,11,0,7);c.fill()}
+ for(const b of sin.bolas){if(b.fora)continue;c.fillStyle={branca:'#fff',v:'#d81f1f',a:'#f2c200',preta:'#111'}[b.c];c.beginPath();c.arc(b.x,b.y,SR,0,7);c.fill();c.fillStyle='#ffffff66';c.beginPath();c.arc(b.x-2,b.y-2.5,2,0,7);c.fill()}
+ const m=sin.mira,w=sin.bolas[0];if(m&&!sin.rolando&&!sin.vez){const l=Math.hypot(m.dx,m.dy)||1,ux=m.dx/l,uy=m.dy/l,rec=10+m.f*30;
+  c.strokeStyle='#ffffffaa';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(w.x+ux*SR,w.y+uy*SR);c.lineTo(w.x+ux*110,w.y+uy*110);c.stroke();c.setLineDash([]);
+  c.strokeStyle='#d9a566';c.lineWidth=4;c.beginPath();c.moveTo(w.x-ux*rec,w.y-uy*rec);c.lineTo(w.x-ux*(rec+90),w.y-uy*(rec+90));c.stroke();
+  c.fillStyle='#fff';c.fillRect(14,193,372*m.f,5)}}
+{const cv=$('scv');let de=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*200/r.height]};
+ cv.onpointerdown=e=>{e.preventDefault();if(!sin||sin.rolando||sin.vez)return;de=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}};
+ cv.onpointermove=e=>{if(!de||!sin)return;const[x,y]=pt(e),dx=de[0]-x,dy=de[1]-y;sin.mira={dx,dy,f:Math.min(1,Math.hypot(dx,dy)/110)}};
+ cv.onpointerup=()=>{if(sin&&de&&sin.mira&&sin.mira.f>.08&&!sin.rolando&&!sin.vez)taca(sin.mira.dx,sin.mira.dy,sin.mira.f);de=null;if(sin)sin.mira=null};
+ cv.onpointercancel=()=>{de=null;if(sin)sin.mira=null};
+ $('slivre').onclick=()=>comecaSinuca(false);$('saposta').onclick=()=>comecaSinuca(true);
+ $('ssair').onclick=()=>{if(sin&&!sin.fim)menuSinuca(sin.valendo?'Você desistiu e perdeu a aposta.':'Partida encerrada.');else fechaMini()}}
 /* ---------- entrada ---------- */
 let jogando=false,msgT=0;
 function msg(t,s=1.8){$('msg').innerHTML=t;msgT=s;$('msg').style.opacity=1}
@@ -805,7 +870,7 @@ let mini=null;
 function novoAlvo(){mini.ini=.1+Math.random()*(.8-mini.larg)}
 function abreMini(titulo,larg,vel,ganhou,falhou){soltar();P.v=0;mini={larg,vel,ganhou,falhou,ok:0,erro:0,pos:0,dir:1};novoAlvo();$('mt').textContent=titulo;$('mini').hidden=false;placar()}
 function placar(){$('mi').textContent=`Acertos ${mini.ok}/3 · Erros ${mini.erro}/3`}
-function fechaMini(){mini=null;$('mini').hidden=true}
+function fechaMini(){mini=null;$('mini').hidden=true;fechaSinuca()}
 function tenta(){if(!mini)return;const m=mini;if(m.pos>=m.ini&&m.pos<=m.ini+m.larg){m.ok++;m.vel*=1.15;novoAlvo()}else m.erro++;placar();
  if(m.ok>=3){fechaMini();m.ganhou()}else if(m.erro>=3){fechaMini();m.falhou()}}
 toque('agora',tenta);$('desiste').onclick=fechaMini;
@@ -821,6 +886,7 @@ function alvoProximo(){
  if(furtoA&&!P.pe&&d(LOCAIS.desmanche)<7)return{t:'💰 VENDER CARRO NO DESMANCHE',f:()=>{furtoA=null;pagar(2000,'Desmanche: carro');P.v=0;botoes();msg('Carro desmanchado: +R$ 2000',2)}};
  if(P.pe&&!furto&&!furtoA&&!job){const alvo=carros.find(c=>!(c.fora>0)&&Math.hypot(c.x-P.x,c.z-P.z)<4.2);if(alvo)return{t:'🚗 ROUBAR CARRO',f:()=>fazer('🔓 Abrindo o carro...',1.4,()=>roubaCarro(alvo))}}
  if(P.pe)for(const[id,o]of outros)if(!o.e.pe&&!o.auto&&Math.hypot(o.x-P.x,o.z-P.z)<3.5)return{t:'🏍️ SUBIR NA GARUPA',f:()=>{garupa=id;msg('Você está na garupa',1.5)}};
+ if(!W.est&&!job&&d(LOCAIS.bar)<9)return{t:'🎱 JOGAR SINUCA',f:abreSinuca};
  if(!W.est&&d(LOCAIS.roupa)<9)return{t:'👕 ENTRAR NA LOJA DE ROUPAS',f:()=>abreVitrine('MODA DA QUEBRADA',ROUPA)};
  if(!W.est&&d(LOCAIS.barbearia)<9)return{t:'💈 ENTRAR NA BARBEARIA',f:()=>abreVitrine('BARBEARIA DO ZÓIO',BARBA)};
  if(!W.est&&d(LOCAIS.concessionaria)<9)return{t:'🏍️ ENTRAR NA CONCESSIONÁRIA',f:concessionaria};
