@@ -115,7 +115,7 @@ body.editando .edit{outline:2px dashed #ffd21f;display:block!important;pointer-e
 <button class="btn" id="rec">🔄<br><span id="bala"></span></button>
 <div id="tarefa" hidden><b id="tn"></b><div><i id="tb"></i></div></div>
 <div id="editor" hidden><b>Arraste os botões</b><div><button id="menor">➖</button><button id="maior">➕</button><button id="padrao">Padrão</button><button id="salvar">✅ Salvar</button></div></div>
-<div id="sinuca" hidden><div id="smenu"><b>🎱 BAR DA SINUCA</b><p id="stxt"></p><button id="slivre">Jogar sem apostar</button><button id="saposta">Apostar R$ 200 · ganhe R$ 5.000</button><div id="samigos"></div></div>
+<div id="sinuca" hidden><div id="smenu"><b>🎱 BAR DA SINUCA</b><p id="stxt"></p><button id="slivre">Jogar sem apostar (fácil)</button><button id="saposta">Apostar R$ 200 · ganhe R$ 5.000</button><div id="samigos"></div></div>
 <div id="smesa" hidden><p id="splacar"></p><canvas id="scv" width="800" height="400"></canvas></div><button id="ssair">Sair do bar</button></div>
 <div id="sconv" hidden><span id="sctxt"></span><button id="saceita">Aceitar</button><button id="srecusa">Agora não</button></div>
 <div id="mini" hidden><b id="mt"></b><div id="trilho"><div id="alvo"></div><div id="ponta"></div></div><div id="mi"></div><button id="agora">AGORA!</button><button id="desiste">Desistir</button></div>
@@ -744,6 +744,7 @@ function comecaSinuca(valendo,on){if(valendo){if(S.grana<APOSTA)return;pagar(-AP
  (function quadro(t){if(sin!==meu)return;const dt=Math.min(.05,Math.max(0,(t-antes)/1000));antes=t;passoSinuca(dt);if(sin===meu){desenhaSinuca();requestAnimationFrame(quadro)}})(antes)}
 const restam=c=>sin.bolas.filter(b=>b.c==c&&!b.fora).length;
 const meuLado=()=>sin.on?sin.on.lado:0,cor=l=>l?'a':'v',bol=l=>l?'🟡':'🔴',adv=()=>sin.on?sin.on.nome:'Zé';
+const facil=()=>sin&&!sin.on&&!sin.valendo;
 function placarSinuca(t){$('splacar').textContent=`Você ${bol(meuLado())} ${restam(cor(meuLado()))} · ${adv()} ${bol(1-meuLado())} ${restam(cor(1-meuLado()))}${sin.valendo?' · valendo R$ '+PREMIO:''} — ${t}`}
 function taca(dx,dy,forca){if(sin.on&&sin.vez==sin.on.lado)envSin(sin.on.op,'t',{n:++sin.n,d:[dx,dy,forca]});const w=sin.bolas[0],l=Math.hypot(dx,dy)||1,v=80+forca*560;sin.limpo=restam(sin.vez?'a':'v')==0;w.vx=dx/l*v;w.vy=dy/l*v;sin.rolando=true;sin.caiu=[];estampido(.12+forca*.15)}
 function passoSinuca(dt){
@@ -752,7 +753,7 @@ function passoSinuca(dt){
  const n=8,h=dt/n;
  for(let s=0;s<n;s++){const vivas=sin.bolas.filter(b=>!b.fora);
   for(const b of vivas){b.x+=b.vx*h;b.y+=b.vy*h;const v=Math.hypot(b.vx,b.vy);if(v){const nv=Math.max(0,v-(55+v*.55)*h);b.vx*=nv/v;b.vy*=nv/v}
-   if(BOCAS.some(([x,y])=>Math.hypot(b.x-x,b.y-y)<13)){b.fora=true;b.vx=b.vy=0;sin.caiu.push(b);continue}
+   if(BOCAS.some(([x,y])=>Math.hypot(b.x-x,b.y-y)<(facil()&&!sin.vez?19:13))){b.fora=true;b.vx=b.vy=0;sin.caiu.push(b);continue}
    if(b.x<10+SR){b.x=10+SR;b.vx=Math.abs(b.vx)*.82}if(b.x>390-SR){b.x=390-SR;b.vx=-Math.abs(b.vx)*.82}
    if(b.y<10+SR){b.y=10+SR;b.vy=Math.abs(b.vy)*.82}if(b.y>190-SR){b.y=190-SR;b.vy=-Math.abs(b.vy)*.82}}
   for(let i=0;i<vivas.length;i++)for(let k=i+1;k<vivas.length;k++){const a=vivas[i],b=vivas[k];if(a.fora||b.fora)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(!d||d>=SR*2)continue;
@@ -774,7 +775,7 @@ function jogadaZe(vez){
   if(corte<.3||!livreS(w.x,w.y,gx,gy,[w,b])||!livreS(b.x,b.y,px,py,[w,b]))continue;const nota=corte*corte*400/(d1+d2+80);
   if(!melhor||nota>melhor.nota)melhor={nota,dx:gx-w.x,dy:gy-w.y,f:Math.min(1,.22+(d1+d2/corte)/900)}}
  if(!melhor){const b=alvos[0]||sin.bolas[1];melhor={dx:b.x-w.x,dy:b.y-w.y,f:.55}}
- const a=Math.atan2(melhor.dy,melhor.dx)+(Math.random()-.5)*.09;return{dx:Math.cos(a),dy:Math.sin(a),f:melhor.f}}
+ const a=Math.atan2(melhor.dy,melhor.dx)+(Math.random()-.5)*(vez&&facil()?.5:.09);return{dx:Math.cos(a),dy:Math.sin(a),f:melhor.f}}
 function desenhaSinuca(){
  const c=$('scv').getContext('2d');c.setTransform(2,0,0,2,0,0);c.fillStyle='#6b3f1d';c.fillRect(0,0,400,200);c.fillStyle='#13794a';c.fillRect(10,10,380,180);
  c.fillStyle='#050505';for(const[x,y]of BOCAS){c.beginPath();c.arc(x,y,11,0,7);c.fill()}
@@ -782,7 +783,10 @@ function desenhaSinuca(){
  const m=sin.mira,w=sin.bolas[0];if(m&&!sin.rolando&&sin.vez==meuLado()){const l=Math.hypot(m.dx,m.dy)||1,ux=m.dx/l,uy=m.dy/l,rec=10+m.f*30;
   c.strokeStyle='#ffffffaa';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(w.x+ux*SR,w.y+uy*SR);c.lineTo(w.x+ux*110,w.y+uy*110);c.stroke();c.setLineDash([]);
   c.strokeStyle='#d9a566';c.lineWidth=4;c.beginPath();c.moveTo(w.x-ux*rec,w.y-uy*rec);c.lineTo(w.x-ux*(rec+90),w.y-uy*(rec+90));c.stroke();
-  c.fillStyle='#fff';c.fillRect(14,193,372*m.f,5)}}
+  c.fillStyle='#fff';c.fillRect(14,193,372*m.f,5)
+  if(facil()){let perto=null;for(const b of sin.bolas){if(b===w||b.fora)continue;const t=(b.x-w.x)*ux+(b.y-w.y)*uy,lado2=(b.x-w.x-ux*t)**2+(b.y-w.y-uy*t)**2;if(t<=0||lado2>=4*SR*SR)continue;const toca=t-Math.sqrt(4*SR*SR-lado2);if(!perto||toca<perto.toca)perto={toca,b}}
+   if(perto){const gx=w.x+ux*perto.toca,gy=w.y+uy*perto.toca,b=perto.b,d=Math.hypot(b.x-gx,b.y-gy)||1;c.lineWidth=2;c.strokeStyle='#fff';c.beginPath();c.arc(gx,gy,SR,0,7);c.stroke();
+    c.strokeStyle='#7CFC9A';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+(b.x-gx)/d*130,b.y+(b.y-gy)/d*130);c.stroke()}}}}
 {const cv=$('scv');let de=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*200/r.height]};
  cv.onpointerdown=e=>{e.preventDefault();if(!sin||sin.rolando||sin.fim||sin.vez!=meuLado())return;de=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}};
  cv.onpointermove=e=>{if(!de||!sin)return;const[x,y]=pt(e),dx=de[0]-x,dy=de[1]-y;sin.mira={dx,dy,f:Math.min(1,Math.hypot(dx,dy)/110)}};
