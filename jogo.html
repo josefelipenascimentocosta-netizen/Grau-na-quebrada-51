@@ -165,7 +165,7 @@ const MOTOS=[
 const ESTILO=[0,1,2,3,3,0,2,1,1,4,0,0,1,2,2,1,2,2,3,3,4,4,5],DESMANCHE=[1200,1700,3200,900,700,1600,2400,3000,4200,9000,800,1000,1100,1300,2400,2500,2600,3400,1400,900,4800,4500,900];
 const CORES=['#c4151c','#1553b8','#101114','#e8a800','#137a45','#c2307a','#e6e6e6'];
 const PECAS={motor:['Motor preparado','Mais velocidade e arrancada',400],freio:['Freio reforçado','Para mais rápido',200],relacao:['Relação (coroa e pinhão)','Frente sobe mais fácil',300],escape:['Escapamento esportivo','Ronco mais forte e +10% no grau',250]};
-const S={autos:[],auto:-1,armas:[0],arma:0,policia:true,sem:false,rede:false,antena:true,xp:0,look:[0,0,0,1,0,0,0],roupas:[],central:false,fac:null,grana:200,rec:0,moto:0,tem:[0],cor:'#c4151c',saude:100,up:{},manual:false,graf:1,ganhos:0,entregas:0,presos:0,extrato:[]};
+const S={autos:[],auto:-1,armas:[0],arma:0,policia:true,sem:false,rede:false,antena:true,xp:0,look:[0,0,0,1,0,0,0],roupas:[],central:false,fac:null,grana:200,mis:{},rec:0,moto:0,tem:[0],cor:'#c4151c',saude:100,up:{},manual:false,graf:1,ganhos:0,entregas:0,presos:0,extrato:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('grauq'))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem('grauq',JSON.stringify(S))}catch(e){}};
 const nivel=()=>1+Math.floor(Math.sqrt((S.xp||0)/600));
@@ -243,7 +243,7 @@ const chave=(x,z)=>(Math.floor((x+HALF+44)/88))+','+(Math.floor((z+HALF+44)/88))
 function lote(tipo,x,z,d){const k=tipo+'|'+chave(x,z);(lotes[k]||(lotes[k]=[])).push(d)}
 const box=(x,y,z,w,h,d,c,tipo='b')=>lote(tipo,x,z,[x,y,z,w,h,d,c]);
 function solido(x0,x1,z0,z1){for(let i=Math.floor(x0/22);i<=Math.floor(x1/22);i++)for(let j=Math.floor(z0/22);j<=Math.floor(z1/22);j++)(solids[i+','+j]||(solids[i+','+j]=[])).push([x0,x1,z0,z1])}
-let bate=(x,z,m=.4)=>Math.abs(x)>HALF+ROAD/2-.6||Math.abs(z)>HALF+ROAD/2-.6||(solids[Math.floor(x/22)+','+Math.floor(z/22)]||[]).some(s=>x>s[0]-m&&x<s[1]+m&&z>s[2]-m&&z<s[3]+m);
+let bate=(x,z,m=.4)=>x<-HALF-6.4&&x>-HALF-56&&Math.abs(z-22)<5.2?false:Math.abs(x)>HALF+ROAD/2-.6||Math.abs(z)>HALF+ROAD/2-.6||(solids[Math.floor(x/22)+','+Math.floor(z/22)]||[]).some(s=>x>s[0]-m&&x<s[1]+m&&z>s[2]-m&&z<s[3]+m);
 const PAREDE=['#cf6a46','#dfb13f','#3f9a90','#cc526b','#7aa848','#4f86c9','#ddd8cc','#9c5423','#b47d52','#a94c3b'];
 const VIDRO=['#5c7d99','#8494a3','#b9b2a4','#44596e','#9aa9b5','#c7bfae'];
 function arvore(x,z){box(x,1.6,z,.45,3.2,.45,'#5b4028');box(x,3.6,z,1.9,1.7,1.9,'#2e7a37','f');box(x+.9,3.2,z+.4,1.3,1.2,1.3,'#3b9044','f');box(x-.7,4.4,z-.3,1.2,1.1,1.2,'#46a14d','f');solido(x-.3,x+.3,z-.3,z+.3)}
@@ -306,12 +306,21 @@ for(const [i,j,h] of[[5,4,1],[8,5,0],[4,8,1],[13,9,0],[7,14,1],[14,6,0],[11,12,1
  const x=-HALF+i*CELL+(h?CELL/2:0),z=-HALF+j*CELL+(h?0:CELL/2);
  for(let k=-6;k<6;k+=1.5)box(h?x:x+k+.75,0,h?z+k+.75:z,h?1:1.5,.25,h?1.5:1,(k/1.5)%2?'#e8b800':'#222');
  bumps.push([x,z])}
-for(const e of[-1,1]){const p=e*(HALF+ROAD/2+.5),L=CELL*N+ROAD+2;for(let k=-HALF;k<HALF;k+=44){if(e<0)box(p,.3,k+22,1,.6,44,'#d8d0bc');else box(p,1.5,k+22,1,3,44,'#a9583d');box(k+22,1.5,p,44,3,1,'#a9583d')}}
+for(const e of[-1,1]){const p=e*(HALF+ROAD/2+.5),L=CELL*N+ROAD+2;for(let k=-HALF;k<HALF;k+=44){if(e<0){if(k==0){box(p,.3,8.2,1,.6,16.4,'#d8d0bc');box(p,.3,35.8,1,.6,16.4,'#d8d0bc')}else box(p,.3,k+22,1,.6,44,'#d8d0bc')}else box(p,1.5,k+22,1,3,44,'#a9583d');box(k+22,1.5,p,44,3,1,'#a9583d')}}
 {const agua=new T.MeshStandardMaterial({color:'#1a6394',emissive:'#08304a',roughness:.9,metalness:0,fog:false}),x0=-HALF-ROAD/2-1.5;
  const lago=mesh(new T.PlaneGeometry(320,CELL*N+120),agua,x0-160,.06,0,scene);lago.rotation.x=-Math.PI/2;
- for(let k=0;k<14;k++){const x=x0-6-(k%4)*9,z=-HALF+40+k*61;bx(scene,1.5,.5,5,['#8a4b22','#1f6f8b','#c0392b'][k%3],x,.25,z);bx(scene,.1,1.4,.1,'#5b4028',x,1,z)}
+ for(let k=0;k<14;k++){const x=x0-6-(k%4)*9,z=-HALF+40+k*61;if(Math.abs(z-22)<12)continue;bx(scene,1.5,.5,5,['#8a4b22','#1f6f8b','#c0392b'][k%3],x,.25,z);bx(scene,.1,1.4,.1,'#5b4028',x,1,z)}
  for(let k=0;k<9;k++){const n=etiqueta('LAGO DE VIANA','#bfefff');n.scale.set(12,1.7,1);n.position.set(x0-14,6,-HALF+60+k*95);scene.add(n)}
  for(const[x,z]of[[0,-27],[0,58]]){const n=etiqueta('VIANA - MA','#ffd24a');n.scale.set(16,2.26,1);n.position.set(x,9,z);scene.add(n)}}
+{ // cais e Rua da Veneza
+ const W0=-HALF;box(W0-27,.06,22,40,.1,11,'#9a7048');for(let k=0;k<20;k++)box(W0-8-k*2,.115,22,.12,.01,11,'#6d4c30');
+ box(W0-52,.06,22,10,.1,18,'#9a7048');
+ for(const e of[-1,1]){for(let x=W0-8;x>=W0-46;x-=3.8){box(x,.65,22+e*5.5,.22,1.2,.22,'#f4f1e8')}box(W0-27,1.2,22+e*5.5,39,.12,.14,'#1f5f8b')
+  for(const x of[W0-16,W0-36]){box(x,2.2,22+e*5,.16,4.2,.16,'#2b2f36');box(x,4.4,22+e*5,.5,.4,.5,'#ffe9a8')}
+  box(W0-26,.55,22+e*4.4,2.6,.14,.7,'#7a4a22');box(W0-26,.95,22+e*4.75,2.6,.5,.1,'#7a4a22')}
+ for(const[t,x,z,c,w]of[['CAIS DE VIANA',W0-8,22,'#ffd24a',11],['Parque Dilú Melo',W0-8,22,'#ffffff',8],['RUA DA VENEZA',W0,4,'#ffd24a',9],['RUA DA VENEZA',W0,-52,'#ffd24a',9]]){const n=etiqueta(t,c);n.scale.set(w,w*.141,1);n.position.set(x,t[0]=='P'?4.6:6,z);scene.add(n)}
+ for(const z of[-35,-9]){for(const e of[-1,1])box(W0+e*2,.55,z,.16,1.1,.16,'#f4f1e8');box(W0,1.1,z,4.2,.14,.14,'#f4f1e8')}
+}
 for(const l of Object.values(LOCAIS)){const s=mesh(new T.PlaneGeometry(13,2.4),placa(l.p,l.cor,l.cor=='#ffd21f'?'#222':'#fff'),l.sinal.x,4.8,l.sinal.z,scene);s.rotation.y=l.sinal.r;
  const anel=mesh(new T.RingGeometry(2.6,3.2,32),new T.MeshBasicMaterial({color:'#ffd21f',transparent:true,opacity:.7}),l.x,-.04,l.z,scene);anel.rotation.x=-Math.PI/2}
 // malhas instanciadas por setor, para o que está fora da tela não ser desenhado
@@ -643,6 +652,40 @@ function trabalho(dt){
  else{job.t-=dt;if(Math.hypot(P.x-job.x,P.z-job.z)<4&&P.v<9){const v=Math.round(job.v*(job.estado/100)*(job.t>0?1.2:.6));pagar(v,'Entrega para '+job.nome);S.entregas++;save();msg(`✅ Entregue! +R$ ${v}<br><small>${job.t>0?'No prazo, com gorjeta':'Atrasado'}</small>`,3);job=null;novasOfertas()}}}
 function destino(){if(job&&job.tipo=='pm')return{x:bandido.x,z:bandido.z,n:'Suspeito'};if(gps)return gps;if(furto)return LOCAIS.desmanche;if(job)return job.fase?{x:job.x,z:job.z,n:job.nome}:LOCAIS.lanche;return null}
 
+/* ---------- crianças jogando bola ---------- */
+const criancas=[['Safira','#e0559b',-3,-31,1],['Crislayne','#8b5cf6',3,-28,1],['Felipe','#1553b8',-4,-22],['Vitor','#c4151c',4,-21],['Nicollas','#137a45',-2,-15],['Cristian','#e8a800',3,-13],['Cheira','#f2f2f2',0,-26]].map(([nome,camisa,dx,z,menina],k)=>{
+ const b=boneco({pele:PELES[k%PELES.length],camisa,calca:menina?'#2b4675':'#222',cabelo:['#1b120c','#4a2c14','#111'][k%3],cap:null});b.g.scale.setScalar(.66);scene.add(b.g);
+ if(menina){const r=new T.Mesh(new T.SphereGeometry(.17,10,8),new T.MeshStandardMaterial({color:['#1b120c','#4a2c14','#111'][k%3]}));r.position.set(0,1.62,-.24);r.scale.set(1,1.7,1);b.g.add(r)}
+ const n=etiqueta(nome,'#ffffff');n.scale.set(2.4,.34,1);scene.add(n);return{b,n,hx:-HALF+dx,z,x:-HALF+dx,f:k}});
+const esfera=c=>{const m=new T.Mesh(new T.SphereGeometry(.24,14,10),new T.MeshStandardMaterial({color:c,roughness:.5}));scene.add(m);return m};
+const bolaK=esfera('#ffffff'),bolaPerdida=esfera('#ff7a1a');bolaK.position.set(-HALF,.24,-22);let passeK=1,esperaBola=0,comBola=false;
+function brinca(dt){
+ const ver=Math.hypot(P.x+HALF,P.z+22)<110,carroP=!P.pe&&Math.abs(P.x+HALF)<14&&P.z>-48&&P.z<4;
+ const perigo=carroP||[...taxis,...vtr.filter(c=>c.g.visible)].some(o=>Math.abs(o.x+HALF)<9&&o.z>-44&&o.z<0);
+ const alvo=criancas[passeK],bp=bolaK.position;
+ criancas.forEach((c,k)=>{const lado=c.hx<-HALF?-1:1,tx=perigo?-HALF+lado*6.3:c.hx+(k==passeK?0:Math.sin(performance.now()/900+k)*.8);
+  const anda=Math.min(1,dt*(perigo?6:2)),mov=Math.abs(tx-c.x);c.x+=(tx-c.x)*anda;c.f+=dt*(mov>.3?11:5);
+  c.b.g.visible=c.n.visible=ver;c.n.position.set(c.x,1.75,c.z);if(!ver)return;c.b.g.position.set(c.x,.02,c.z);c.b.g.rotation.y=Math.atan2(bp.x-c.x,bp.z-c.z);andar(c.b,mov>.08?c.f:0)});
+ bolaK.visible=ver;const dx=alvo.x-bp.x,dz=alvo.z-bp.z,d=Math.hypot(dx,dz);
+ if(d>.6&&!perigo){const k=Math.min(1,9*dt/d);bp.x+=dx*k;bp.z+=dz*k;bp.y=.24+Math.abs(Math.sin(d*.7))*.5}
+ else if(!perigo&&(esperaBola+=dt)>.45){esperaBola=0;passeK=(passeK+1+(Math.random()*(criancas.length-1)|0))%criancas.length}
+ bolaPerdida.visible=!S.mis.bola&&!comBola;bolaPerdida.position.set(-HALF-53,.36,25)}
+/* ---------- missões que dão motos ---------- */
+const MISSOES=[
+ ['bola','⚽ Pegue a bola laranja no fim do cais e devolva pras crianças',1,5,[-HALF-52,22]],
+ ['grau','🛞 Empine por 20 segundos (somando)',20,1],
+ ['moedas','🪙 Pegue 15 moedas',15,4],
+ ['lugares','🗺️ Visite a Igreja, o Cais, o Jucu e Araçatiba',4,6,[22,20]],
+ ['entregas','📦 Faça 3 entregas no RangoJá',3,3],
+ ['garupa','🛵 Ande 45 segundos de garupa',45,7]];
+const LUGARES=[[22,25,18],[-HALF-30,22,22],[264,6,35],[0,-300,35]];
+const feito=k=>k=='entregas'?S.entregas||0:k=='lugares'?(S.mis.lug||[]).length:Math.floor(S.mis[k]||0);
+function missoes(dt){const M=S.mis;
+ if(P.a>.3&&!P.pe&&!P.caido)M.grau=(M.grau||0)+dt;
+ if(garupa!=null&&P.pe)M.garupa=(M.garupa||0)+dt;
+ LUGARES.forEach(([x,z,r],i)=>{if(Math.hypot(P.x-x,P.z-z)<r&&!(M.lug||[]).includes(i)){M.lug=[...(M.lug||[]),i];msg(`🗺️ Lugar visitado ${M.lug.length}/4`,1.6);save()}});
+ for(const[k,t,meta,moto]of MISSOES){if((M.pago||[]).includes(k)||feito(k)<meta)continue;M.pago=[...(M.pago||[]),k];const nome=MOTOS[moto].n;
+  if(S.tem.includes(moto))pagar(MOTOS[moto].p,'Prêmio de missão');else S.tem.push(moto);save();msg(`🏆 MISSÃO COMPLETA!<br><small>Você ganhou a ${nome}. Pegue na concessionária.</small>`,4.5)}}
 /* ---------- entrada ---------- */
 let jogando=false,msgT=0;
 function msg(t,s=1.8){$('msg').innerHTML=t;msgT=s;$('msg').style.opacity=1}
@@ -709,7 +752,7 @@ function risco(a,b){const r=riscos[ir++%16];TMP.subVectors(b,a);const l=TMP.leng
 function estampido(f){if(!ac)return;const n=ac.sampleRate*.18|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*9);
  const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=f;src.connect(g);g.connect(ac.destination);src.start()}
 function atirar(){
- if(!jogando||mini||tarefa||recT>0||P.caido>0||recarga>0)return;const arma=ARMAS[S.arma];if(balas[S.arma]<=0){recarregar();return}balas[S.arma]--;recarga=arma.tempo;estampido(.2+arma.dano*.09);
+ if(!jogando||mini||tarefa||recT>0||P.caido>0||recarga>0)return;if(Math.hypot(P.x+HALF,P.z+22)<60){msg('Aqui não! Tem criança brincando ⚽',1.5);return}const arma=ARMAS[S.arma];if(balas[S.arma]<=0){recarregar();return}balas[S.arma]--;recarga=arma.tempo;estampido(.2+arma.dano*.09);
  const pm=job&&job.tipo=='pm',alvos=pm?[bandido]:[...vtr.filter(c=>c.g.visible&&!(c.fora_>0)),...[...outros].filter(([id,o])=>!(S.fac&&o.e.f===S.fac.n)).map(([id,o])=>({x:o.x,z:o.z,jid:id}))];
  miraT=1.2;cam.updateMatrixWorld();const dir=V(0,0,0);cam.getWorldDirection(dir);const o=cam.position,h2=dir.x*dir.x+dir.z*dir.z||1;
  let alvo=null,md=1e9;for(const c of alvos){const t=((c.x-o.x)*dir.x+(c.z-o.z)*dir.z)/h2;if(t<=0||t>=md||Math.hypot(c.x-P.x,c.z-P.z)>arma.alc)continue;
@@ -772,6 +815,8 @@ function alvoProximo(){
  if(pm)return null;
  if(!(bancoEspera>0)&&d(LOCAIS.banco)<6)return{t:'🏦 ASSALTAR O BANCO',f:assaltaBanco};
   if(garupa!=null)return{t:'⬇️ DESCER DA GARUPA',f:saiGarupa};
+ if(P.pe&&!S.mis.bola){if(!comBola&&Math.hypot(P.x-bolaPerdida.position.x,P.z-bolaPerdida.position.z)<5)return{t:'⚽ PEGAR A BOLA',f:()=>{comBola=true;msg('Leve a bola pras crianças na Rua da Veneza',3)}};
+  if(comBola&&criancas.some(c=>Math.hypot(P.x-c.x,P.z-c.z)<5))return{t:'⚽ DEVOLVER A BOLA',f:()=>{comBola=false;S.mis.bola=1;save()}}}
  if(P.pe&&!job){const k=taxis.findIndex(o=>Math.hypot(o.x-P.x,o.z-P.z)<5);if(k>=0)return{t:'🛵 SUBIR NA GARUPA (MOTOTÁXI)',f:()=>{garupa=String(k);emote=null;msg('Segura! Toque de novo pra descer',2)}}}
  if(furtoA&&!P.pe&&d(LOCAIS.desmanche)<7)return{t:'💰 VENDER CARRO NO DESMANCHE',f:()=>{furtoA=null;pagar(2000,'Desmanche: carro');P.v=0;botoes();msg('Carro desmanchado: +R$ 2000',2)}};
  if(P.pe&&!furto&&!furtoA&&!job){const alvo=carros.find(c=>!(c.fora>0)&&Math.hypot(c.x-P.x,c.z-P.z)<4.2);if(alvo)return{t:'🚗 ROUBAR CARRO',f:()=>fazer('🔓 Abrindo o carro...',1.4,()=>roubaCarro(alvo))}}
@@ -846,7 +891,7 @@ function pipoco(n){for(let k=0;k<n;k++)setTimeout(()=>{if(!jogando||P.pe)return;
 /* ---------- celular ---------- */
 let pagina='';
 function item(pai,titulo,sub,f){const b=document.createElement(f?'button':'div');b.className='item';b.innerHTML=titulo+(sub?`<small>${sub}</small>`:'');if(f)b.onclick=f;pai.appendChild(b);return b}
-const APPS=[['entregas','🍔','RangoJá','#e53935'],['pm','👮','Serviço PM','#1e50a2'],['gps','🗺️','Mapas','#2e9e57'],['banco','💳','Banco','#7b2ff7'],['msgs','💬','Zap','#21b354'],['oficina','🔧','Oficina','#e88a00'],['config','⚙️','Ajustes','#6b7280'],['cidades','🌎','Lugares','#0891b2'],['fac','🏴','Facção','#111827'],['emote','😎','Emotes','#f59e0b']];
+const APPS=[['entregas','🍔','RangoJá','#e53935'],['pm','👮','Serviço PM','#1e50a2'],['gps','🗺️','Mapas','#2e9e57'],['banco','💳','Banco','#7b2ff7'],['msgs','💬','Zap','#21b354'],['oficina','🔧','Oficina','#e88a00'],['config','⚙️','Ajustes','#6b7280'],['cidades','🌎','Lugares','#0891b2'],['fac','🏴','Facção','#111827'],['emote','😎','Emotes','#f59e0b'],['mis','🎯','Missões','#dc2626']];
 const horaTxt=()=>String(hora|0).padStart(2,'0')+':'+String((hora%1*60)|0).padStart(2,'0');
 function app(p){pagina=p;const t=$('tela');t.innerHTML='';$('fh').textContent=horaTxt();
  const h=s=>{const e=document.createElement('h2');e.textContent=s;t.appendChild(e)};
@@ -862,11 +907,12 @@ function app(p){pagina=p;const t=$('tela');t.innerHTML='';$('fh').textContent=ho
  if(p=='banco'){h('💳 Banco da Quebrada');item(t,`Saldo: R$ ${S.grana}`,`Ganhos totais: R$ ${S.ganhos} · Recorde de grau: ${S.rec}`);S.extrato.forEach(([n,v])=>item(t,`${v<0?'−':'+'} R$ ${Math.abs(v)}`,n))}
  if(p=='msgs'){h('💬 Zap');item(t,'Zé da Oficina',S.saude<60?'Ô, sua moto tá toda ralada. Cola aqui!':'Chegou peça nova, passa aqui quando quiser.');item(t,'Lanchonete',`Você já fez ${S.entregas} entregas. Abre o RangoJá!`);item(t,'Mãe','Usa o capacete, viu? E volta antes de escurecer.')}
  if(p=='oficina'){h('🔧 Oficina do Zé');item(t,`Estado da moto: ${S.saude|0}%`,'O atendimento é presencial.');item(t,'📍 Traçar rota até lá','',()=>{gps=LOCAIS.oficina;fecharFone()})}
- if(p=='cidades'){h('🌎 Lugares de Viana');for(const[n,x,z]of[['Centro Histórico',0,-10],['Beira do Lago',-440,6],['Barreirinha',0,286],['Araçatiba',0,-300],['Cidade dos Lagos',352,6],['Jucu',264,6],['Favela do Caramelo',-308,276]])item(t,'📍 '+n,'Teleportar',()=>{if(W.est||furto||job||garupa!=null){msg('Termine a perseguição, o serviço ou saia da garupa antes',2.5);return}P.x=x;P.z=z;P.h=0;P.v=P.a=P.w=P.y=P.lean=0;P.inv=3;if(P.pe){moto0.x=x+1.4;moto0.z=z;moto0.h=0}camH=0;cidadeAtual='';fecharFone()})}
+ if(p=='cidades'){h('🌎 Lugares de Viana');for(const[n,x,z]of[['Centro Histórico',0,-10],['Rua da Veneza',-437,2],['Cais do Lago',-440,22],['Beira do Lago',-440,110],['Barreirinha',0,286],['Araçatiba',0,-300],['Cidade dos Lagos',352,6],['Jucu',264,6],['Favela do Caramelo',-308,276]])item(t,'📍 '+n,'Teleportar',()=>{if(W.est||furto||job||garupa!=null){msg('Termine a perseguição, o serviço ou saia da garupa antes',2.5);return}P.x=x;P.z=z;P.h=0;P.v=P.a=P.w=P.y=P.lean=0;P.inv=3;if(P.pe){moto0.x=x+1.4;moto0.z=z;moto0.h=0}camH=0;cidadeAtual='';fecharFone()})}
  if(p=='fac'){h('🏴 Facção');if(S.fac){item(t,'Sua facção: '+san(S.fac.n),'Aparece em cima do seu nome no online. Quem é da mesma não se acerta.');item(t,'🚪 Sair da facção','',()=>{S.fac=null;save();app(p)})}
   else{const i=document.createElement('input');i.placeholder='Nome da facção';i.maxLength=12;i.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:0;font-size:16px';i.addEventListener('keydown',e=>e.stopPropagation());t.appendChild(i);
    for(const[n,c]of[['Vermelha','#ff4d4d'],['Azul','#4da3ff'],['Verde','#46d369'],['Roxa','#c07bff'],['Laranja','#ff9a2e']])item(t,`<span style="color:${c}">⬤</span> Criar com a cor ${n}`,'',()=>{const v=san(i.value).trim();if(!v){msg('Escreva o nome da facção',1.5);return}S.fac={n:v,cor:c};save();app(p)});
    const vistas=new Map();for(const o of outros.values())if(o.e.f)vistas.set(san(o.e.f),corOk(o.e.fc));for(const[n,c]of vistas)item(t,'🤝 Entrar em '+n,'Facção de quem está na sala',()=>{S.fac={n,cor:c};save();app(p)})}}
+ if(p=='mis'){h('🎯 Missões');for(const[k,tx,meta,moto,onde_]of MISSOES){const ok=(S.mis.pago||[]).includes(k);item(t,`${ok?'✅':''} ${tx}`,`Prêmio: ${MOTOS[moto].n} · ${ok?'completa':Math.min(feito(k),meta)+'/'+meta}`,()=>{if(onde_&&!ok){gps={x:onde_[0],z:onde_[1],n:'Missão'};fecharFone();msg('📍 Siga o GPS',2)}})}}
  if(p=='emote'){h('😎 Emotes');EMOTES.forEach((n,i)=>item(t,n,'',()=>{emote={n:i+1,t:5};fecharFone()}))}
  if(p=='config'){h('⚙️ Ajustes');item(t,'Câmbio: '+(S.manual?'MANUAL':'AUTOMÁTICO'),S.manual?'Segure a embreagem e toque ▲ ▼':'As marchas trocam sozinhas',()=>{S.manual=!S.manual;save();cambio();app(p)});
   item(t,'Gráficos: '+(S.graf?'ULTRA':'LEVES'),'Use LEVES se o jogo travar',()=>{S.graf=S.graf?0:1;save();graficos();app(p)});
@@ -1088,7 +1134,7 @@ function pousar(){const p=P.pts|0;if(p>0){const rec=p>S.rec;if(rec)S.rec=p;pagar
 const FAIXA=[.25,.45,.63,.82,1],FORCA=[1.35,1.15,1,.86,.72];
 function update(dt){
  const M=carro()>=0?{...AUTOS[carro()],g:0}:MOTOS[mi()],vmax=topo();hora=(hora+dt/20)%24;
- for(const c of carros){if(c.fora>0){c.fora-=dt;c.g.visible=false;c.x=c.z=9e4;continue}const off=c.l+(c.h?c.d:-c.d)*3.4,ax=c.h?c.p:off,az=c.h?off:c.p;
+ for(const c of carros){if(c.fora>0){c.fora-=dt;c.g.visible=false;c.x=c.z=9e4;continue}const off=c.l+(c.h?c.d:-c.d)*3.4,ax=c.h?c.p:off,az=c.h?off:c.p;if(Math.abs(ax+HALF)<9&&az>-42&&az<-2){c.p+=c.d*c.v*dt;c.g.visible=false;c.x=c.z=9e4;continue}
   const frente=(c.h?P.x-ax:P.z-az)*c.d,lado=Math.abs(c.h?P.z-az:P.x-ax);
   if(!(lado<2&&frente>2&&frente<9))c.p+=c.v*c.d*dt;if(c.p>HALF)c.p=-HALF;if(c.p<-HALF)c.p=HALF;
   c.x=c.h?c.p:off;c.z=c.h?off:c.p;c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.h?c.d*Math.PI/2:(c.d>0?0:Math.PI);c.g.visible=Math.hypot(c.x-P.x,c.z-P.z)<200}
@@ -1100,7 +1146,7 @@ function update(dt){
   const h=moveePed(p);p.b.g.position.set(p.x,.12,p.z);p.b.g.rotation.y=h;
   const d=Math.hypot(p.x-P.x,p.z-P.z);p.b.g.visible=d<75;if(d<75){andar(p.b,p.f);if(rendido){[-1,1].forEach((s,k)=>{J.br[k][0].set(s*.38,1.5,.02);J.br[k][1].set(s*.36,1.82,.04)});p.b.pose(J.q,J.o,J.br,J.pn)}}
   if(d<3.5&&P.v>7&&!P.pe&&p.susto<=0){p.susto=2.5;p.v=-p.v;if(Math.random()<.5)msg('😠 "Ô, doido! Olha a calçada!"',1.2);if(!(job&&job.tipo=='pm')&&P.v>14&&d<2.5)procurado(1,'Denunciaram você!')}}
- for(const m of moedas){const dx=m.position.x-P.x,dz=m.position.z-P.z;m.rotation.y+=dt*3;if(dx*dx+dz*dz<4&&!P.caido){S.grana+=10;save();const[x,z]=ponto();m.position.set(x+2,1,z+2)}}
+ for(const m of moedas){const dx=m.position.x-P.x,dz=m.position.z-P.z;m.rotation.y+=dt*3;if(dx*dx+dz*dz<4&&!P.caido){S.grana+=10;S.mis.moedas=(S.mis.moedas||0)+1;save();const[x,z]=ponto();m.position.set(x+2,1,z+2)}}
  if(tarefa){P.v=0;P.a=P.w=0;P.rpm=.12;P.inv-=dt;return}
  if(P.pe){P.inv-=dt;if(mini)P.v=0;else aPe(dt);trabalho(dt);return}
  if(P.caido>0){P.caido-=dt;P.v*=Math.exp(-3*dt);P.lean+=(1.45-P.lean)*dt*7;P.a*=Math.exp(-3*dt);P.y=Math.max(0,P.y-8*dt);P.rpm=0;
@@ -1171,7 +1217,7 @@ $('pula').onclick=()=>{deitar();modoOn=false;fimIntro()};
 $('bonline').onclick=()=>{if(window.claude||!location.protocol.startsWith('http')){$('aviso').textContent='O online só funciona abrindo o jogo pelo link do seu servidor. Aqui, toque em OFFLINE.';return}modoOn=true;deitar();fimIntro()};
 addEventListener('keydown',e=>{if(!intro)return;if(e.target.id=='nick'){if(e.key=='Enter')$('bonline').click()}else fimIntro()});
 if(window.claude)$('nick').hidden=true;
-const onde=()=>{const i=Math.floor((P.x+HALF)/CELL),j=Math.floor((P.z+HALF)/CELL);return i<6&&j>=13?'Favela do Caramelo':Math.abs(i-9.5)<3.5&&Math.abs(j-9.5)<3.5?'Centro Histórico':i<6?'Beira do Lago':i>=17?'Cidade dos Lagos':j>=13?'Barreirinha':j<6?'Araçatiba':'Jucu'};
+const onde=()=>{if(P.x<-HALF-7)return'Cais de Viana';if(P.x<-HALF+9&&Math.abs(P.z+10)<60)return'Rua da Veneza';const i=Math.floor((P.x+HALF)/CELL),j=Math.floor((P.z+HALF)/CELL);return i<6&&j>=13?'Favela do Caramelo':Math.abs(i-9.5)<3.5&&Math.abs(j-9.5)<3.5?'Centro Histórico':i<6?'Beira do Lago':i>=17?'Cidade dos Lagos':j>=13?'Barreirinha':j<6?'Araçatiba':'Jucu'};
 function cenas(dt,t){
  if(intro){introT+=dt;const chega=Math.min(1,introT/2.5);caramelo.g.position.set(0,.02,4+(1-chega)*7);caramelo.g.rotation.y=Math.PI+0;caramelo.g.rotation.y=chega<1?Math.PI:0;caramelo.anima(t,chega<1);
   for(const{o,b,k}of abre){const u=((introT*.32+k*.5)%1),dir=k?-1:1;o.root.position.set(dir*(u*30-15),0,8.5+k*3);o.root.rotation.y=dir*Math.PI/2;o.tilt.rotation.x=-(k?.55:.9)-Math.sin(introT*5+k)*.12;o.rodas.forEach(r=>r.rotation.x=introT*22);pilotar(b,k&&u>.3&&u<.75?3:0,t)}
@@ -1187,7 +1233,7 @@ function loop(now){
  const dt=Math.min((now-last)/1000,.04);last=now;const t=now/1000;
  let dp=1e9;if(jogando){update(dt);dp=policia(dt,t);suspeito(dt);crimes(dt);revide(dt);botoes();
   if(S.sem&&!furto&&!P.pe&&!job&&!W.est&&K.gas&&P.v>8&&vtr.some(c=>c.g.visible&&Math.hypot(c.x-P.x,c.z-P.z)<25))procurado(1,'Escapamento barulhento!')}
- andaTaxis(dt);
+ andaTaxis(dt);brinca(dt);if(jogando){missoes(dt)}
  const pm=!!(job&&job.tipo=='pm');
  const mp=P.pe?moto0:P;EU.root.position.set(mp.x,P.pe?0:P.y,mp.z);EU.root.rotation.y=mp.h;
  eu.g.visible=!!P.pe&&modoCam!=2;if(P.pe){eu.g.position.set(P.x,.02,P.z);eu.g.rotation.y=P.h;andar(eu,P.v?passo:1.5708*0)}EU.lean.rotation.z=P.pe?-.16:P.lean;EU.tilt.rotation.x=-P.a;
